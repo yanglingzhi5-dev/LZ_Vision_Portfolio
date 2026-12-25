@@ -79,6 +79,7 @@ export class Terrace {
   this.areas=exhibitObjects()
   this.anim={};this.picks=[];this.mirrorHide=[];this.outside=[]
   this.lit=lamps.map(()=>1);this.lamps=lamps
+  this.rest={head:new T.Matrix4(),palm:new T.Matrix4(),fixed:new T.Matrix4()}
   const materials=new Map()
   const room=this.inside
   group.updateWorldMatrix(true,true)
@@ -90,9 +91,10 @@ export class Terrace {
    if(type==='Boat'){this.skiff=mesh;this.origin=mesh.position.clone()}
    const lit=lamp===undefined?uniform(1):this.areas.lamp[+lamp]
    const highlight=k>=0?this.areas.item[k]:uniform(0)
-   const id=kind+'-'+k+'-'+lamp
+   const part=room&&/__(Head|Eyes)/.test(mesh.name)?'head':room&&/__(Palm|Pencil)/.test(mesh.name)?'palm':'fixed'
+   const id=kind+'-'+k+'-'+lamp+'-'+part
    if(!materials.has(id)) materials.set(id,new T.ShaderMaterial({
-    uniforms:{...this.uni,kind:uniform(kind),lampSwitch:lit,highlight},
+    uniforms:{...this.uni,kind:uniform(kind),lampSwitch:lit,highlight,bindPose:uniform(this.rest[part]),articulated:uniform(+(part!=='fixed'))},
     vertexShader:stageVertex,fragmentShader:stageFragment,
     side:T.DoubleSide,vertexColors:true
    }))
@@ -108,7 +110,7 @@ export class Terrace {
     this.picks.push(mesh)
    }
    if(room){
-    if(/__(Head|Pencil|Eyes|Blink|Palm|Elbow|Pages|Shirt)/.test(mesh.name)){
+    if(/__(Head|Pencil|Eyes|Palm|Elbow|Pages|Shirt)/.test(mesh.name)){
      const id=mesh.name.split('__')[1].replace(/[0-9.]+$/,'')
      ;(this.anim[id]??=[]).push(mesh)
     }
@@ -136,13 +138,12 @@ export class Terrace {
    this.model.add(bone)
    bone.updateWorldMatrix(true,true)
    for(const mesh of (this.anim[name]||[])) bone.attach(mesh)
+   bone.userData.rest=bone.matrix.clone()
    return bone
   }
   const set=this.set
   this.neck=pivot('Head',set.neck||[0,0,0])
-  for(const id of ['Eyes','Blink']){
-   for(const mesh of (this.anim[id]||[]))this.neck.attach(mesh)
-  }
+  for(const mesh of (this.anim.Eyes||[]))this.neck.attach(mesh)
   this.hand=pivot('Palm',set.elbow||[0,0,0])
   for(const mesh of (this.anim.Pencil||[]))this.hand.attach(mesh)
  }
@@ -213,9 +214,10 @@ export class Terrace {
   if(this.neck){
    this.neck.rotation.set(.019*Math.sin(t*.786),.033*Math.sin(t*.68),-.014*Math.sin(t*.52))
    this.hand.rotation.set(.006*Math.sin(t*1.66),.019*Math.sin(t*2.136)+.015*Math.sin(t*.64),0.)
-   const shut=!quiet&&(t%5.63<.133&&t>.32||t%8.38>8.221)
-   for(const o of (this.anim.Eyes||[]))o.visible=!shut
-   for(const o of (this.anim.Blink||[]))o.visible=shut
+   // Keep the inlaid eyes visible and register grain and shadows to the moving puppet.
+   this.neck.updateMatrix();this.hand.updateMatrix()
+   this.rest.head.copy(this.neck.matrix).invert().premultiply(this.neck.userData.rest)
+   this.rest.palm.copy(this.hand.matrix).invert().premultiply(this.hand.userData.rest)
   }
   this.lens.render(this.scene,camera,this.lamps,this.inside,quiet)
  }

@@ -14,7 +14,7 @@ export const exhibits = [
   {slug:"animation-and-post", title:"Animation & Post", file:"cinema", caption:"An open-air cinema",
     pin:[1468,422,10.49], offset:[10,114], hit:[200,156], pitch:.143, yaw:-.245, works:[]}
 ]
-export const asset = (file) => window.LZ_OFFLINE?.[file] || './static/'+file+'?mesh=3'
+export const asset = (file) => window.LZ_OFFLINE?.[file] || './static/'+file+'?mesh=4'
 export const num = (i) => (i+1).toString().padStart(2,"0")
 export const clamp=(n,min,max)=>Math.max(min, Math.min(n,max))
 export const isSmall = matchMedia("(max-aspect-ratio:13/10), (max-width:960px)")

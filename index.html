@@ -12,16 +12,16 @@
   <meta property="og:title" content="Lingzhiyang’s Portfolio — LZ Vision">
   <meta property="og:description" content="Discover game design, 3D art and animation by Lingzhi Yang through six objects in a 3D courtyard.">
   <meta property="og:url" content="https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/">
-  <meta property="og:image" content="https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/static/social.jpg?mesh=3">
+  <meta property="og:image" content="https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/static/social.jpg?mesh=4">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="An open sketchbook, miniature valley and wooden fisherman in a courtyard under flowering peach trees.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./static/blossom.svg" type="image/svg+xml">
   <link rel="preload" href="./static/type/cormorant-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?mesh=3">
-  <script src="./static/intro.js?mesh=3" defer></script>
-  <script src="./static/vision.js?mesh=3" defer></script>
+  <link rel="stylesheet" href="./style.css?mesh=4">
+  <script src="./static/intro.js?mesh=4" fetchpriority="high" defer></script>
+  <script src="./static/vision.js?mesh=4" defer></script>
 </head>
 <body data-view="home" class="arriving">
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -46,9 +46,10 @@
 
 <dialog id="opening" aria-label="LZ Vision opening film">
   <video id="ident" muted playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"></video>
+  <span class="waiting-brand" aria-hidden="true">LZ VISION</span>
   <div class="intro-controls">
     <button id="skipIntro" type="button" autofocus><span>Skip intro</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-    <div id="introProgress" aria-live="polite"><span>Opening courtyard</span><i></i></div>
+    <div id="introProgress" aria-live="polite"><span>Loading portfolio</span><i></i></div>
     <button id="introAudio" type="button" aria-pressed="false" aria-label="Original sound">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="M16 10l5 5m-5 0l5-5"/><path class="on" d="M16 9q2.6 3 0 6M19 6q5 6 0 12"/></svg>
       <span>Sound off</span>
@@ -73,7 +74,7 @@
 <main>
   <section id="home" class="page" aria-labelledby="mainTitle">
     <div class="hero">
-      <p class="greeting">Hi, I’m LZ Vision<span></span>Independent Game Developer</p>
+      <p class="greeting">Hi, I’m Lingzhi Yang<span></span>Independent Game Developer</p>
       <h1 id="mainTitle" tabindex="-1">Lingzhiyang’s<br>Portfolio<span class="seal" aria-hidden="true"><svg><use href="#flower"/></svg></span></h1>
       <p class="tagline">Game design, 3D art &amp; animation.</p>
     </div>
@@ -95,9 +96,9 @@
   </section>
   <section id="about" class="page" aria-labelledby="aboutTitle" hidden>
     <div class="bio">
-      <div class="kicker">About me</div>
-      <h1 id="aboutTitle" tabindex="-1">Hi, I’m LZ Vision.</h1>
-      <p class="role">Lingzhi Yang <i>/</i> Independent Game Developer</p>
+      <div class="kicker">Hi, everyone!</div>
+      <h1 id="aboutTitle" tabindex="-1">I’m Lingzhi Yang.</h1>
+      <p class="role">I founded LZ Vision, an independent studio.</p>
       <p class="statement">I start with a story and build a world<br> you can step into.</p>
       <dl id="skills">
         <div><dt><svg><use href="#cube"/></svg>3D Modeling</dt><dd>Blender · Maya · Rhino · Onshape</dd></div>

@@ -8,7 +8,7 @@ This interactive portfolio follows the making of *Peach Blossom Spring*, an inde
 
 ## Explore
 
-The eight-second LZ VISION film plays on the first home visit in a tab while the courtyard loads. Use Sound to hear the original audio, or press Escape to enter straight away. Deep links and reduced motion skip the opening. [Watch the opening](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/#intro) · [Go straight to the courtyard](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/#home)
+The eight-second LZ VISION film plays once when the site opens or reloads, including direct links to sections. The 3D scene loads during playback. Use Sound for the original audio or press Escape to skip. Navigation within the site keeps the opening from replaying. Reduced motion and data-saving preferences skip the film by default. [Watch the opening](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/#intro) · [Go straight to the courtyard](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/?intro=skip#home)
 
 Choose an exhibit in the courtyard or open the Work Index. Select the framing icon to hide labels and look around. Drag to change the viewpoint, then use the wheel or pinch to zoom. Tap the stream to make ripples, touch the peach tree to stir its branches or switch a lantern on and off. On smaller screens, swipe across the scene or use the arrows to move between exhibits. In the model viewer, drag to turn an object. Pinch, scroll or use the zoom buttons to inspect details. Select the cube icon for a wireframe view.
 

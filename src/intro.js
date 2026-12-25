@@ -1,22 +1,19 @@
 // Start the user's short ident before the larger scene bundle is ready.
-// Do not force an extra wait on return visits or links to a specific exhibit.
+// Run once per document, including a refresh or a direct link to a section.
 const film=document.getElementById('opening')
 const video=document.getElementById('ident')
 const skip=document.getElementById('skipIntro')
 const audio=document.getElementById('introAudio')
 const stage=document.getElementById('world')
-const seen='lz-shanshui'
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 const replay=location.hash==='#intro'
 function eligible(){
  if(!film.showModal||!video.canPlayType('video/mp4'))return false
  if(replay)return true
- if(location.hash||reduced.matches||navigator.connection?.saveData)return false
- try{return sessionStorage.getItem(seen)!=='seen'&&localStorage.getItem('lz-motion')!=='pause'}
- catch{return true}
+ return !reduced.matches&&!navigator.connection?.saveData&&new URLSearchParams(location.search).get('intro')!=='skip'
 }
 function start(){
- let leaving=false,started=false,boot,timeout,frame,early,fade
+ let leaving=false,started=false,boot,timeout,frame,fade
  const watch=new MutationObserver(check)
  const done=()=>{
   clearTimeout(fade)
@@ -30,7 +27,7 @@ function start(){
  function finish(){
   if(leaving)return
   leaving=true
-  clearTimeout(boot);clearTimeout(timeout);clearTimeout(early)
+  clearTimeout(boot);clearTimeout(timeout)
   cancelAnimationFrame(frame)
   watch.disconnect()
   window.removeEventListener('hashchange',finish)
@@ -46,8 +43,7 @@ function start(){
   if(leaving)return
   if(!stage.classList.contains('live')&&!document.body.classList.contains('offline3d'))return
   film.classList.add('ready')
-  skip.querySelector('span').textContent='Enter courtyard'
-  if(!started)early=setTimeout(()=>{if(!started)finish()},1050)
+  skip.querySelector('span').textContent=location.hash==='#about'?'Enter studio':location.hash==='#work'?'View work':'Enter portfolio'
   if(video.ended)finish()
   watch.disconnect()
  }
@@ -83,7 +79,7 @@ function start(){
   started=true
   film.classList.add('playing')
   step()
-  timeout=setTimeout(finish,11400)
+  timeout=setTimeout(finish,15000)
  },{once:true})
  video.addEventListener('ended',()=>{
   if(leaving)return
@@ -97,12 +93,12 @@ function start(){
  })
  document.body.classList.add('presenting')
  film.showModal()
- try{sessionStorage.setItem(seen,'seen')}catch{}
- boot=setTimeout(finish,4850)
+ boot=setTimeout(finish,7200)
  video.muted=true
+ video.defaultMuted=true
  const small=matchMedia('(max-width:780px)').matches
  film.classList.toggle('compact-film',small&&!window.LZ_OFFLINE)
- video.src=window.LZ_OFFLINE?.['shanshui.mp4']||'./static/shanshui'+(small?'-small':'')+'.mp4?mesh=3'
+ video.src=window.LZ_OFFLINE?.['shanshui.mp4']||'./static/shanshui'+(small?'-small':'')+'.mp4?mesh=4'
  video.play()?.catch(finish)
  check()
 }

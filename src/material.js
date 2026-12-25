@@ -50,9 +50,10 @@ void main(){gl_FragColor=vec4(tonemap(skyColor(normalize(direction))),1.);}
 `
 export const stageVertex=/*glsl*/`
 uniform float kind,now,room,wind,reflecting;
-uniform mat4 projected;
+uniform mat4 projected,bindPose;
+uniform float articulated;
 uniform vec4 wave;
-varying vec3 wp,ns,base,shade;
+varying vec3 wp,ns,base,shade,grainPoint;
 void main(){
  vec3 p=(modelMatrix*vec4(position,1.)).xyz;
  ns=normalize((vec4(normalMatrix*normal,0.)*viewMatrix).xyz);
@@ -68,7 +69,8 @@ void main(){
   p.y+=.0021*sin(p.x*14.2+p.z*5.74+now*.88);
  }
  wp=p;
- shade=(projected*vec4(p,1.)).xyz*.5+.5;
+ grainPoint=articulated>.5?(bindPose*vec4(p,1.)).xyz:p;
+ shade=(projected*vec4(grainPoint,1.)).xyz*.5+.5;
  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  // The reflected camera looks up through a horizontal near plane. Clip it
  // here to leave early depth rejection available to all the opaque surfaces.
@@ -83,7 +85,7 @@ uniform vec4 wave;
 uniform mat4 mirrored;
 uniform vec4 lamps[5];
 uniform vec3 keyLight;
-varying vec3 wp,ns,base,shade;
+varying vec3 wp,ns,base,shade,grainPoint;
 float pcf(vec3 n){
  vec2 mid=shade.xy-.5;
  if(max(abs(mid.x),abs(mid.y))>.498 || shade.z<.0 || shade.z>1.)return 1.;
@@ -184,8 +186,8 @@ void main(){
  float leaf=0.;
  if(m==1.||m==2.||m==3.||m==19.){
   vec2 q=m==1.?st.yx:st;
-  if(m==19.)q=p.y<.963?p.yx+vec2(.314,.068)*p.z:p.xy+vec2(.163,.27)*p.z;
-  if(room>.5&&m==2.)q=p.xy+vec2(.14,-.117)*p.z;
+  if(m==19.)q=grainPoint.y<.963?grainPoint.yx+vec2(.314,.068)*grainPoint.z:grainPoint.xy+vec2(.163,.27)*grainPoint.z;
+  if(room>.5&&m==2.)q=grainPoint.xy+vec2(.14,-.117)*grainPoint.z;
   float scale=m==19.?2.18:m==3.?.6:1.;
   float bend=val(q*vec2(4.,2.9)*scale)+.17*val(q*16.*scale);
   float a=val(q*vec2(74.,4.5)*scale+vec2(bend*4.2,0.));
@@ -242,7 +244,7 @@ void main(){
   c*=.51+f*.85;
   ndl=.8;
  }else if(m==14.)spec=.367;
- else if(m==15.||m==18.)spec=.228;
+ else if(m==15.||m==18.)spec=room>.5&&m==18.?.084:.228;
  else if(m==16.||m==17.){
   c=grain(c,250.,p);
   spec=.023;
@@ -290,7 +292,7 @@ void main(){
   if(m==16.)lit+=vec3(.072,.052,.039)*pow(fresnel,.51)*(.52+.61*fillLight)+.012*val(p.xy*530.)*c;
   if(m==19.||m==2.||m==18.||m==16.){
    lit+=vec3(1.,.563,.258)*halo*(.35+.65*fresnel)*(m==19.?.71:m==16.?.263:.63);
-   lit+=vec3(.143,.119,.089)*soft*(m==18.?1.54:m==19.?.38:m==16.?.024:.29);
+   lit+=vec3(.143,.119,.089)*soft*(m==18.?.76:m==19.?.38:m==16.?.024:.29);
    lit*=1.-.14*chin;
   }
  }
