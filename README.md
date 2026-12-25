@@ -1,4 +1,4 @@
-# LZ Vision · Peach Blossom Spring
+# Lingzhiyang’s Portfolio · LZ Vision
 
 [Visit the courtyard](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/) · [Work Index](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/#work) · [About Lingzhi Yang](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/#about)
 
@@ -18,7 +18,7 @@ With the keyboard, use Tab and Enter to open an exhibit. Focus the model to rota
 
 The courtyard, the studio and the six exhibits are 3D scenes built in Blender. The peach trees, riverbank trees, rocks, peaks and timber buildings reuse geometry from the game. The illustrations in the open sketchbook, the storyboard and the theatre are made of coloured mesh details. The About page features a small articulated wooden portrait.
 
-Three.js draws the scene with a perspective camera. It uses vertex colours, procedural shading, shadows, stream reflections and folded petals. Labels follow points in the scene. Each exhibit loads on demand and can be turned independently.
+Three.js draws the scene with a perspective camera. It uses vertex colours, procedural shading, shadows, stream reflections and folded petals. It keeps the canvas at device resolution up to a pixel budget. While the camera moves, it aligns and combines samples from consecutive frames to smooth fine edges. When motion is paused, it uses multisampling. Labels follow points in the scene. Each exhibit loads on demand and can be turned independently.
 
 There are no AI-generated images, projected backgrounds or image textures in the current site. The optional MP4 opening is a web copy of the supplied LZ VISION film. The sharing card and stills for devices without WebGL 2 were captured from the same 3D viewer. Run `node src/audit.mjs` to check the geometry, colour and texture data in the eight exported models.
 

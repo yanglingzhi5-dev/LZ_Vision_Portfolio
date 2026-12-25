@@ -102,7 +102,7 @@ function start(){
  video.muted=true
  const small=matchMedia('(max-width:780px)').matches
  film.classList.toggle('compact-film',small&&!window.LZ_OFFLINE)
- video.src=window.LZ_OFFLINE?.['shanshui.mp4']||'./static/shanshui'+(small?'-small':'')+'.mp4?mesh=2'
+ video.src=window.LZ_OFFLINE?.['shanshui.mp4']||'./static/shanshui'+(small?'-small':'')+'.mp4?mesh=3'
  video.play()?.catch(finish)
  check()
 }

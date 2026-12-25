@@ -226,7 +226,7 @@ export class Inspection {
  resize(){
   if(!this.active||!this.renderer)return
   const w=Math.max(1,this.area.clientWidth),h=Math.max(1,this.area.clientHeight)
-  sizeRenderer(this.renderer,w,h,1.8)
+  sizeRenderer(this.renderer,w,h)
   this.aspect=w/h
   this.change()
  }

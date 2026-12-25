@@ -39,8 +39,13 @@ function attachRenderer(canvas,ready,lost){
  canvas.addEventListener('webglcontextrestored',ready)
  return renderer
 }
-function sizeRenderer(renderer,w,h,ratio=1.65){
- const scale=Math.max(.6,Math.min(window.devicePixelRatio||1,ratio,Math.sqrt(2950000/(w*h))))
+// Always use physical display pixels, including after a slow start. Constrain
+// only the largest buffers and GPU dimensions, never the scene's level of detail.
+function sizeRenderer(renderer,w,h){
+ const compact=matchMedia('(pointer:coarse) and (max-width:960px)').matches
+ const budget=compact?4320000:8500000
+ const limit=renderer.capabilities.maxTextureSize
+ const scale=Math.min(window.devicePixelRatio||1,compact?3:2.5,Math.sqrt(budget/(w*h)),limit/w,limit/h)
  const width=Math.round(w*scale),height=Math.round(h*scale)
  if(renderer.domElement.width!==width||renderer.domElement.height!==height)
   renderer.setSize(width,height,false)

@@ -3,14 +3,14 @@
 export const surfaceTypes={
  Wood:1,Walnut:1,Post:2,Bark:3,Twig:3,Bamboo:2,Maple:2,Hair:2,Straw:2,Leather:1,
  Rock:4,Stone:4,Paving:5,Tile:6,Slate:6,Rail:1,Plaster:7,Clay:7,
- Herb:8,Leaf:8,Moss:8,Bloom:9,Corolla:9,Confetti:9,Flotsam:10,
+ Herb:8,Leaf:8,Moss:22,Bloom:9,Corolla:9,Confetti:9,Flotsam:10,
  Stream:11,Foam:12,Fall:12,Glow:13,Gold:14,Metal:14,Gilded_Carp:14,Ceramic:15,
  Cotton:16,Cloth:16,Paper:17,CutPaper:17,Ivory:17,PaintedSun:13,PaintedWater:17,Water:17,
  Iris:18,Obsidian:18,Lacquer:18,Honey:19,Cheek:19,Screen:20,Inkline:20,
  Haze:21,Silk:16,Floor:1,Book:7,Line:14
 }
 export const common=/*glsl*/`
-uniform float now,room,reflecting;
+uniform float now,room;
 float sat(float v){return clamp(v,0.,1.);}
 float n2(vec2 p){
  vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
@@ -49,7 +49,7 @@ varying vec3 direction;
 void main(){gl_FragColor=vec4(tonemap(skyColor(normalize(direction))),1.);}
 `
 export const stageVertex=/*glsl*/`
-uniform float kind,now,room,wind;
+uniform float kind,now,room,wind,reflecting;
 uniform mat4 projected;
 uniform vec4 wave;
 varying vec3 wp,ns,base,shade;
@@ -70,6 +70,9 @@ void main(){
  wp=p;
  shade=(projected*vec4(p,1.)).xyz*.5+.5;
  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+ // The reflected camera looks up through a horizontal near plane. Clip it
+ // here to leave early depth rejection available to all the opaque surfaces.
+ if(reflecting>.5)gl_Position.z=.95*(p.y+.186)-gl_Position.w;
 }
 `
 export const stageFragment=/*glsl*/common+`
@@ -124,11 +127,29 @@ vec3 current(vec3 eye,float sunny){
  vec3 reflected=pow(max(textureLod(reflection,clamp(uv,vec2(.002),vec2(.998)),0.).rgb,vec3(.001)),vec3(2.2));
  vec3 bed=mix(vec3(.025,.065,.074),vec3(.079,.238,.199),val(x*2.)*.65+sunny*.35);
  bed+=.052*val(x*31.)*smoothstep(.1,.76,val(x*7.31))*(.22+sunny);
- vec3 result=mix(bed,reflected*1.28,fres);
+ vec3 result=mix(bed*vec3(.81,.955,1.13),reflected*vec3(.87,1.03,1.14),fres);
  float glint=pow(sat(dot(reflect(-eye,n),normalize(vec3(.27,.53,-.73)))),86.);
  float rim=pow(sat(dot(eye,normalize(vec3(.32,.31,.88)))),38.);
  float crests=smoothstep(.05,.148,-n.z)*(.78+.22*a);
  result+=(vec3(.187,.254,.233)*(.43+sunny)+vec3(1.07,.754,.31)*(glint+rim*.65))*crests;
+ // Flow over the modelled lip, then diffuse into the lower pool.
+ float bank=x.y+5.82-.018*sin(x.x*7.);
+ if(bank>-.41&&bank<.64&&room<.5){
+  float u=bank+.42*(-wp.y-.14);
+  float streak=ridges(vec2(x.x*21.+a*.068,u*4.2-1.98*t));
+  float spray=ridges(vec2(x.x*71.+streak*2.,u*19.-4.62*t));
+  float sheet=smoothstep(-.169,-.051,bank)*(1.-smoothstep(.007,.052,bank));
+  float eddy=bank-.052+.124*(streak-.5)+.032*(spray-.5);
+  float impact=exp(-abs(eddy)*15.5);
+  float plume=smoothstep(.005,.079,bank)*(1.-smoothstep(.083,.36,bank));
+  vec3 falls=mix(vec3(.025,.126,.133),vec3(.38,.715,.75),smoothstep(.24,.79,streak+.29*(spray-.5)));
+  vec3 white=vec3(.79,.93,.856)*(.46+.59*sunny);
+  float froth=smoothstep(.375,.765,.57*spray+.28*streak+.38*impact);
+  result=mix(result,falls*(.62+.56*sunny),.91*sheet);
+  result=mix(result,white,sat(1.18*froth*impact+smoothstep(.57,.815,streak*.67+spray*.45)*(.43*sheet+.31*plume)));
+  float curl=sin(eddy*64.+a*1.24-3.7*t);
+  result+=vec3(.175,.219,.197)*(smoothstep(.46,.8,spray)*sheet+plume*.48*smoothstep(.58,.946,curl));
+ }
  return result+vec3(1.8,1.48,.96)*glint*.41;
 }
 vec3 fog(vec3 c,vec3 p){
@@ -146,7 +167,6 @@ vec3 grain(vec3 c,float density,vec3 position){
 void main(){
  float m=kind;
  vec3 p=wp;
- if(reflecting>.5&&p.y<-.186)discard;
  vec3 n=normalize(ns)*(gl_FrontFacing?1.:-1.);
  if(dot(n,n)<.4)n=vec3(0,1,0);
  vec3 eye=normalize(cameraPosition-p);
@@ -180,7 +200,8 @@ void main(){
    c=mix(c,vec3(.202,.25,.024)*(.35+b),moss*.52);
    c*=.74;
   }
-  spec=m==19.?.078:.039;
+  spec=m==19.?.078:m==3.?.033:.058;
+  if(m==1.||m==2.)c*=.986+.055*(a-b);
  }else if(m>=4.&&m<=7.){
   float f=ridges(st*3.14);
   float b=val(st*37.4),h=val(st*97.);
@@ -195,10 +216,17 @@ void main(){
    c*=1.-.28*damp;
    c+=.043*smoothstep(.75,.94,h)*stratum;
    n=normalize(n+vec3(.09*(b-.5),.043*(h-.5),.07*(stratum-.4)));
-   spec+=damp*.104;
+   spec+=damp*.125;
+   ndl=sat(dot(n,sun));
   }
   if(m==6.){spec=.092;c*=.71;}
   if(m==7.){spec=.017;c+=vec3(.046,.043,.032)*b;}
+ }else if(m==22.){
+  float f=ridges(st*16.),b=val(st*92.);
+  c*=vec3(.729,.776,.625)*(.46+.74*f+.53*b);
+  c=mix(c,vec3(.052,.071,.016),.44*smoothstep(.56,.82,f*.6+b*.44));
+  ndl=sat(.20+.73*daylight);
+  spec=.014;
  }else if(m==8.||m==9.||m==10.){
   leaf=m==8.?.61:1.;
   ndl=sat(.34+.64*abs(daylight));
@@ -206,7 +234,7 @@ void main(){
   if(m==8.)c*=vec3(.83,.92,.85);
   if(m==9.)c*=vec3(1.,1.01,1.06);
  }else if(m==11.){
-  gl_FragColor=vec4(tonemap(current(eye,sunny)),1.);
+  gl_FragColor=vec4(tonemap(current(eye,sunny)),.37);
   return;
  }else if(m==12.){
   float a=val(vec2(p.x*59.+p.z*111.,p.y*15.+now*5.146));
@@ -270,6 +298,6 @@ void main(){
  if(m==21.)lit=vec3(.93,1.11,1.04);
  if(highlight>0.)lit+=highlight*(c*vec3(.491,.322,.192)+vec3(.117,.061,.014)*(.38+fresnel));
  vec3 distant=fog(lit,p);
- gl_FragColor=vec4(tonemap(distant),1.);
+ gl_FragColor=vec4(tonemap(distant),m==12.?.31:leaf>0.?.824:1.);
 }
 `

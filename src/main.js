@@ -45,8 +45,8 @@ function invalidate(){
 function update(now){
  frameId=0
  if(document.hidden)return
- // Draw the gate once behind the opening film and resume on the fade.
- if(opening.open&&space.el.classList.contains('live')&&!spaceDirty)return
+ // Accumulate the first cycle of fine edges under the opening, then rest until the fade.
+ if(opening.open&&space.el.classList.contains('live')&&!spaceDirty&&(quiet||space.drawn>=9))return
  let dt=Math.min(.065,(now-last)*.001||.016)
  const wantedMotion=!quiet&&(!space.unavailable&&!!space.scene||viewer.active&&viewer.poster.hidden)
  if(!dirty&&dt<1/60-.0016){frameId=requestAnimationFrame(update);return}
@@ -155,7 +155,7 @@ function navigate(initial=false){
  root.scrollTop=0
  resize()
  const heading=$({home:'mainTitle',index:'indexTitle',about:'aboutTitle',exhibit:'exhibitTitle'}[view])
- document.title=(view==='home'?'Peach Blossom Spring':view==='about'?'About':heading.textContent)+' — LZ Vision'
+ document.title=(view==='home'?'Lingzhiyang’s Portfolio':view==='about'?'About':heading.textContent)+' — LZ Vision'
  if(!initial){
   if(view==='home'&&oldView==='exhibit'&&restoreFocus){
    if(isSmall.matches)$('railFocus').focus({preventScroll:true})

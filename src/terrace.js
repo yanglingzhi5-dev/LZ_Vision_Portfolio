@@ -98,6 +98,10 @@ export class Terrace {
    }))
    mesh.material=materials.get(id)
    mesh.frustumCulled=true
+   // Draw nearby groups first. The camera always looks into the same courtyard.
+   mesh.geometry.computeBoundingSphere()
+   const center=mesh.geometry.boundingSphere.center.clone().applyMatrix4(mesh.matrixWorld)
+   mesh.renderOrder=Math.min(24,Math.floor(center.length()*(room?1.3:.55)))
    if(kind===11||kind===10||kind===12&&mesh.name.includes('Clearwater'))this.mirrorHide.push(mesh)
    if(k>=0||lamp!==undefined||type==='Stream'||mesh.name.includes('Peach0')){
     mesh.userData={place:k>=0?k:null,lamp:lamp!==undefined?+lamp:null,kind:type}
@@ -213,7 +217,7 @@ export class Terrace {
    for(const o of (this.anim.Eyes||[]))o.visible=!shut
    for(const o of (this.anim.Blink||[]))o.visible=shut
   }
-  this.lens.render(this.scene,camera,this.lamps,this.inside)
+  this.lens.render(this.scene,camera,this.lamps,this.inside,quiet)
  }
  dispose(){
   this.shade.dispose();this.mirror.dispose();this.basic.dispose()

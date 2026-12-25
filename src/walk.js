@@ -25,7 +25,7 @@ export class Courtyard {
   this.aim=836;this.focus=0;this.drag=0;this.centerY=H/2;this.centerX=W/2
   this.width=1;this.height=1;this.windowBox=[0,0,W,H];this.hover=-1
   this.rooms=new Map()
-  this.fence=null;this.expensive=0;this.drawn=0;this.retry=false
+  this.pending=[];this.drawn=0;this.retry=false
   this.loading=document.getElementById('loading')
   try{
    if(!window.WebGL2RenderingContext)throw Error()
@@ -49,8 +49,8 @@ export class Courtyard {
   this.change()
  }
  recover(){
-  this.fence=null
-  for(const p of this.rooms.values())p.then(set=>{set.ready=false},()=>{})
+  this.pending.length=0
+  for(const p of this.rooms.values())p.then(set=>{set.ready=false;set.lens.steps=0},()=>{})
   this.unavailable=false;document.body.classList.remove('offline3d')
   if(this.scene)this.under.style.backgroundImage=''
   this.change()
@@ -91,11 +91,12 @@ export class Courtyard {
  }
  resize(){
   this.width=Math.max(1,this.el.clientWidth);this.height=Math.max(1,this.el.clientHeight)
-  if(this.renderer)sizeRenderer(this.renderer,this.width,this.height,this.renderer.lzCompact ? .72 : 1.65)
+  if(this.renderer)sizeRenderer(this.renderer,this.width,this.height)
   this.updateCamera(true);this.change()
  }
  setRoute(route,index){
   this.route=route
+  if(this.quiet)this.focus=route==='exhibit'?1:0
   if(index>=0)this.visibleIndex=index
   this.drag=0;this.hover=-1
   this.load(route==='about'?'studio':'courtyard')
@@ -149,7 +150,8 @@ export class Courtyard {
    const unit=this.width/w
    const dx=clamp(item.offset[0]*unit,anchor.half+13-u,this.width-u-anchor.half-13)
    const wide=clamp((this.width/this.height-2.64)/.8,0,1)
-   const dy=(item.offset[1]-wide*(i===5?46:i===2?25:0))*unit
+   const avoidHeader=i===5||i===2?clamp((535-this.height)*.16,0,16)*clamp((this.width/this.height-2.5)*3,0,1):0
+   const dy=(item.offset[1]-wide*(i===5?46:i===2?25:0))*unit-avoidHeader
    const key=[u,v,dx,dy,unit].map(x=>Math.round(x*10)).join('-')
    if(key===anchor.location)continue
    anchor.location=key
@@ -161,23 +163,16 @@ export class Courtyard {
    varpx('len',Math.hypot(dx,dy)+.5);st.setProperty('--angle',Math.atan2(-dy,dx)+'rad')
   }
  }
- // Back pressure keeps an expensive courtyard frame from queuing up
- // behind its predecessor. Never block the main thread to wait for it.
+ // Double buffer without blocking input. A slow frame can delay the next
+ // submission, but never changes the resolution or the mesh being shown.
  available(quiet){
-  const r=this.renderer
-  if(!r||!this.fence)return true
-  const gl=r.getContext(),s=this.fence
-  if(!quiet&&this.drawn>0&&!this.unavailable&&gl.clientWaitSync(s,0,0)===gl.TIMEOUT_EXPIRED)return false
-  gl.deleteSync(s);this.fence=null
-  const wait=performance.now()-this.started
-  if(!quiet&&this.drawn>1&&this.route!=='exhibit'&&this.el.classList.contains('live')&&!r.lzCompact){
-   this.expensive=wait>89?this.expensive+(wait>280?3:1):Math.max(0,this.expensive-1)
-   if(this.expensive>=6){
-    r.lzCompact=true
-    sizeRenderer(r,this.width,this.height,.72)
-   }
+  const gl=this.renderer.getContext()
+  while(this.pending.length){
+   const oldest=this.pending[0]
+   if(!quiet&&this.drawn>0&&gl.clientWaitSync(oldest,0,0)===gl.TIMEOUT_EXPIRED)break
+   gl.deleteSync(this.pending.shift())
   }
-  return true
+  return this.pending.length<2
  }
  frame(dt,quiet){
   this.quiet=quiet
@@ -197,12 +192,12 @@ export class Courtyard {
   if(!this.scene||!this.renderer||this.unavailable)return
   this.retry=!this.available(quiet)
   if(this.retry)return
-  this.started=performance.now()
   this.scene.render(this.camera,dt,t,this.hover,quiet)
   this.drawn++
   if(!quiet){
    const gl=this.renderer.getContext()
-   this.fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+   const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+   if(fence)this.pending.push(fence)
   }
   if(!this.el.classList.contains('live')){
    this.el.classList.add('live')
