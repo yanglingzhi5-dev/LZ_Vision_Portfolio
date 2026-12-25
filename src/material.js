@@ -78,7 +78,7 @@ void main(){
 }
 `
 export const stageFragment=/*glsl*/common+`
-uniform float kind,highlight,lampSwitch,extent,shadowPx;
+uniform float kind,rim,highlight,lampSwitch,extent,shadowPx;
 uniform vec3 sun;
 uniform sampler2D shadeMap,reflection;
 uniform vec4 wave;
@@ -300,6 +300,9 @@ void main(){
  if(m==21.)lit=vec3(.93,1.11,1.04);
  if(highlight>0.)lit+=highlight*(c*vec3(.491,.322,.192)+vec3(.117,.061,.014)*(.38+fresnel));
  vec3 distant=fog(lit,p);
- gl_FragColor=vec4(tonemap(distant),m==12.?.31:leaf>0.?.824:1.);
+ // The finish pass uses alpha as a surface tag. These materials are opaque.
+ bool face=room>.5&&m==19.&&grainPoint.y>1.215;
+ float tag=rim>.5 ? .04 : face ? .67 : m==12. ? .31 : leaf>0. ? .824 : 1.;
+ gl_FragColor=vec4(tonemap(distant),tag);
 }
 `

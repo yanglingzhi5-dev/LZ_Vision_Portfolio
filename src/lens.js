@@ -49,6 +49,12 @@ void main(){
                smoothstep(2.5,4.8,d)*1.42+(1.-smoothstep(1.11,1.7,d)),inside);
  vec2 blur=pixel*focus*height*.00168;
  vec4 raw=texture2D(colour,st);
+ // The frame and cheeks have separate tags. At a silhouette the depth
+ // derivatives jump from the cheek to the rim. Do not use those normals
+ // for contact shading, including partially covered pixels when paused.
+ float jump=max(abs(dFdx(raw.a)),abs(dFdy(raw.a)));
+ bool rimEdge=inside>.5&&(raw.a<.1||(raw.a<.68&&jump>.36));
+ bool portrait=rimEdge||(inside>.5&&abs(raw.a-.67)<.02);
  vec3 centre=raw.rgb;
  vec3 softened=centre;
  vec3 shine=vec3(0.);
@@ -61,7 +67,7 @@ void main(){
  for(int i=0;i<count;i++){
    float k=(float(i)+.5)/float(count);
    vec2 vector=dir*sqrt(k);
-   if(d<mix(20.,5.2,inside)){
+   if(!rimEdge&&d<mix(20.,5.2,inside)){
     vec2 v=st+vector*pixel*(1.78+span*k);
     v=(floor(v/pixel)+.5)*pixel;
     vec3 q=viewPos(v);
@@ -69,7 +75,8 @@ void main(){
     float dist=length(delta)+.00001;
     float cosine=(dot(delta,n)-.0025*radius)/dist;
     float attenuation=1.-smoothstep(.0,radius,dist);
-    ao+=max(0.,cosine-.217)*attenuation;
+    if(!portrait||textureLod(colour,v,0.).a>.60)
+      ao+=max(0.,cosine-.217)*attenuation;
    }
    if(i<softCount){
     if(focus>.032)softened+=textureLod(colour,st+blur*vector,0.).rgb;
@@ -123,7 +130,7 @@ void main(){
  float valid=step(0.,min(uv.x,uv.y))*step(max(uv.x,uv.y),1.)*step(0.,prev.w);
  float weight=mix(.77,.843,edge)*valid*(1.-first)*confidence;
  weight*=mix(1.,edge*.75*(1.-smoothstep(.05,.85,drift)),smoothstep(.006,.023,diff));
- weight*=mix(.28,1.,smoothstep(.55,1.,raw.a));
+ if(!portrait)weight*=mix(.28,1.,smoothstep(.55,1.,raw.a));
  // New petals, disoccluded cracks and fast highlights must not leave trails.
  float discrepancy=length(old.rgb-nearC);
  weight*=1.-.76*smoothstep(.063,.29,discrepancy);

@@ -92,9 +92,12 @@ export class Terrace {
    const lit=lamp===undefined?uniform(1):this.areas.lamp[+lamp]
    const highlight=k>=0?this.areas.item[k]:uniform(0)
    const part=room&&/__(Head|Eyes)/.test(mesh.name)?'head':room&&/__(Palm|Pencil)/.test(mesh.name)?'palm':'fixed'
-   const id=kind+'-'+k+'-'+lamp+'-'+part
+   // The thin rims share lacquer with the eyes but must not cast a second
+   // silhouette on the moving portrait, even when the camera is still.
+   const rim=room&&mesh.name==='Lacquer__Head'
+   const id=kind+'-'+k+'-'+lamp+'-'+part+(rim?'-rim':'')
    if(!materials.has(id)) materials.set(id,new T.ShaderMaterial({
-    uniforms:{...this.uni,kind:uniform(kind),lampSwitch:lit,highlight,bindPose:uniform(this.rest[part]),articulated:uniform(+(part!=='fixed'))},
+    uniforms:{...this.uni,kind:uniform(kind),rim:uniform(+rim),lampSwitch:lit,highlight,bindPose:uniform(this.rest[part]),articulated:uniform(+(part!=='fixed'))},
     vertexShader:stageVertex,fragmentShader:stageFragment,
     side:T.DoubleSide,vertexColors:true
    }))
@@ -104,7 +107,7 @@ export class Terrace {
    mesh.geometry.computeBoundingSphere()
    const center=mesh.geometry.boundingSphere.center.clone().applyMatrix4(mesh.matrixWorld)
    mesh.renderOrder=Math.min(24,Math.floor(center.length()*(room?1.3:.55)))
-   if(kind===11||kind===10||kind===12&&mesh.name.includes('Clearwater'))this.mirrorHide.push(mesh)
+   if(rim||kind===11||kind===10||kind===12&&mesh.name.includes('Clearwater'))this.mirrorHide.push(mesh)
    if(k>=0||lamp!==undefined||type==='Stream'||mesh.name.includes('Peach0')){
     mesh.userData={place:k>=0?k:null,lamp:lamp!==undefined?+lamp:null,kind:type}
     this.picks.push(mesh)
