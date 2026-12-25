@@ -1,0 +1,17 @@
+{
+  "name": "lz-vision-portfolio",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "portable": "node src/portable.mjs",
+    "start": "node src/serve.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

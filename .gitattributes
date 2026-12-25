@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.webp binary
+*.jpg binary
+*.woff2 binary
+*.glb binary
+static/vision.js text eol=lf -diff linguist-generated=true
