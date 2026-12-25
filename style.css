@@ -322,7 +322,7 @@ body.travelling .viewer,body.travelling .case-nav{animation:fadeIn .48s .23s eas
 body.travelling .case-heading{animation-delay:.2s!important}
 @keyframes veil{from{backdrop-filter:blur(0px);opacity:0}to{backdrop-filter:blur(22px);opacity:1}}
 #cases a{display:block;margin-top:1rem;text-decoration:underline}
-@media(min-width:961px) and (min-aspect-ratio:13/10) and (max-height:609px){body[data-view="about"] #back{position:absolute;left:var(--edge);bottom:var(--base)}}
+@media(min-width:961px) and (min-aspect-ratio:13/10) and (max-height:610px){body[data-view="about"] #back{position:absolute;left:var(--edge);bottom:var(--base)}}
 
 .round{height:clamp(38px,2.79vw,48px);min-height:0;flex:none}
 @media(max-aspect-ratio:13/10),(max-width:960px){
