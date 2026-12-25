@@ -12,18 +12,18 @@
   <meta property="og:title" content="Peach Blossom Spring — Lingzhi Yang">
   <meta property="og:description" content="Explore the design, art and animation of an independent game through six objects in a 3D courtyard.">
   <meta property="og:url" content="https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/">
-  <meta property="og:image" content="https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/static/social.jpg">
+  <meta property="og:image" content="https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/static/social.jpg?mesh=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="An open sketchbook, miniature valley and wooden fisherman in a courtyard under flowering peach trees.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./static/blossom.svg" type="image/svg+xml">
-  <link rel="preload" href="./static/img/courtyard.webp" as="image" fetchpriority="high">
   <link rel="preload" href="./static/type/cormorant-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css">
-  <script src="./static/vision.js" defer></script>
+  <link rel="stylesheet" href="./style.css?mesh=2">
+  <script src="./static/intro.js?mesh=2" defer></script>
+  <script src="./static/vision.js?mesh=2" defer></script>
 </head>
-<body data-view="home">
+<body data-view="home" class="arriving">
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
   <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h20m-8-8 8 8-8 8"/></symbol>
@@ -37,14 +37,27 @@
   <symbol id="pen" viewBox="0 0 24 24"><path d="m3 21 4-13 10-5 4 4-5 10ZM3 21l7-7"/><circle cx="12" cy="12" r="2"/></symbol>
   <symbol id="tools" viewBox="0 0 24 24"><path d="M9 2C3 2 6 9 4 11l-2 1 2 1c2 2-1 9 5 9m6-20c6 0 3 7 5 9l2 1-2 1c-2 2 1 9-5 9"/></symbol>
   <symbol id="code" viewBox="0 0 24 24"><path d="M7 7 2 12l5 5m10-10 5 5-5 5M15 3 9 21"/></symbol>
+  <symbol id="mesh" viewBox="0 0 24 24"><path d="M2 7 12 1.5 22 7v10l-10 5.5L2 17V7l10 5.5L22 7m-10 5.5v10M2 7l10 15.5L22 7 2 7"/></symbol>
   <symbol id="turn" viewBox="0 0 24 24"><path d="M17 7c3 1 5 2 5 5 0 3-5 5-10 5S2 15 2 12c0-2 2-4 5-5m-1-2 3 2-2 3"/><path d="M12 2v20" stroke-dasharray="2 3"/></symbol>
   <symbol id="reset" viewBox="0 0 24 24"><path d="M7 8H2V3m0 5a10 10 0 1 1 1 10"/></symbol>
   <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
   <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
 </defs></svg>
 
+<dialog id="opening" aria-label="LZ Vision opening film">
+  <video id="ident" muted playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"></video>
+  <div class="intro-controls">
+    <button id="skipIntro" type="button" autofocus><span>Skip intro</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    <div id="introProgress" aria-live="polite"><span>Opening courtyard</span><i></i></div>
+    <button id="introAudio" type="button" aria-pressed="false" aria-label="Original sound">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="M16 10l5 5m-5 0l5-5"/><path class="on" d="M16 9q2.6 3 0 6M19 6q5 6 0 12"/></svg>
+      <span>Sound off</span>
+    </button>
+  </div>
+</dialog>
 <div id="stage" aria-hidden="true">
   <div id="backdrop"></div>
+  <div id="loading" hidden><svg><use href="#flower"/></svg><span>Opening the courtyard</span><i></i></div>
   <canvas id="world"></canvas>
 </div>
 <div class="scrim"></div>
@@ -111,6 +124,7 @@
       <canvas id="objectCanvas" aria-hidden="true"></canvas>
       <div id="spinner" aria-hidden="true"><svg><use href="#flower"/></svg></div>
       <div class="viewer-tools">
+        <button type="button" id="wireBtn" aria-label="Wireframe" aria-pressed="false" title="Wireframe (W)"><svg><use href="#mesh"/></svg></button>
         <button type="button" id="minusBtn" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
         <button type="button" id="resetBtn" aria-label="Reset model view"><svg><use href="#reset"/></svg></button>
         <button type="button" id="plusBtn" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
@@ -125,6 +139,7 @@
   </section>
 </main>
 <a id="back" href="#home" hidden><svg class="flip"><use href="#arrow"/></svg><span>Back to courtyard</span></a>
+<div id="lookTip" role="status"><svg><use href="#turn"/></svg>Drag to look around <i></i> Zoom with scroll or pinch</div>
 <div class="stage-tools">
   <button id="motion" class="round" type="button" aria-label="Pause motion" title="Pause motion"><svg><use href="#pause"/></svg></button>
   <button id="expandBtn" class="round" type="button" aria-label="View scene without labels" title="View scene without labels"><svg><use href="#expand"/></svg></button>

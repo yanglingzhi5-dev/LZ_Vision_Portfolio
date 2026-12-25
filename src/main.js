@@ -3,9 +3,10 @@ import {exhibits,num,isSmall,clamp} from './content.js'
 
 const $=id=>document.getElementById(id)
 const body=document.body,root=document.querySelector('main')
+const opening=$('opening')
 const prefersStill=matchMedia('(prefers-reduced-motion:reduce)')
 let view='home',current=2,quiet=prefersStill.matches,clear=false
-let frameId=0,last=0,dirty=true,restoreFocus=null,desktopTravel=0
+let frameId=0,last=0,dirty=true,restoreFocus=null,desktopTravel=0,spaceDirty=true
 const link=i=>'#work/'+exhibits[i].slug
 const wrap=i=>(i+exhibits.length)%exhibits.length
 function readProgress(){
@@ -34,7 +35,8 @@ const pins=exhibits.map((item,i)=>{
 if(isSmall.matches){
  const back=$('back');root.append(back)
 }
-const space=new Courtyard({canvas:$('world'),backdrop:$('backdrop'),anchors:pins,change:invalidate})
+const space=new Courtyard({canvas:$('world'),backdrop:$('backdrop'),anchors:pins,change:markSpace})
+function markSpace(){spaceDirty=true;invalidate()}
 const viewer=new Inspection($('viewer'),invalidate)
 function invalidate(){
  dirty=true
@@ -43,12 +45,18 @@ function invalidate(){
 function update(now){
  frameId=0
  if(document.hidden)return
+ // Draw the gate once behind the opening film and resume on the fade.
+ if(opening.open&&space.el.classList.contains('live')&&!spaceDirty)return
  let dt=Math.min(.065,(now-last)*.001||.016)
- const wantedMotion=!quiet&&(!space.unavailable||viewer.active&&viewer.poster.hidden)
+ const wantedMotion=!quiet&&(!space.unavailable&&!!space.scene||viewer.active&&viewer.poster.hidden)
  if(!dirty&&dt<1/60-.0016){frameId=requestAnimationFrame(update);return}
  if(dirty||wantedMotion){
-  const repaint=dirty;last=now;dirty=false
-  if(view!=='exhibit'||space.focus<.998||repaint)space.frame(dt,quiet)
+  last=now;dirty=false
+  // Stop drawing the 3D set once an exhibit has finished opening.
+  if(view!=='exhibit'||space.focus<.998||spaceDirty||space.retry){
+   spaceDirty=false
+   space.frame(dt,quiet)
+  }
   if(viewer.active)viewer.frame(dt,quiet)
  }
  if((wantedMotion||dirty)&&!frameId)frameId=requestAnimationFrame(update)
@@ -87,9 +95,16 @@ $('motion').onclick=()=>{
  try{localStorage.setItem('lz-motion',quiet?'pause':'play')}catch{}
 }
 prefersStill.addEventListener('change',()=>setMotion(prefersStill.matches))
+let tipTimer=0
+function hint(visible){
+ const tip=$('lookTip');clearTimeout(tipTimer)
+ tip.classList.toggle('seen',visible&&!space.unavailable)
+ if(visible)tipTimer=setTimeout(()=>tip.classList.remove('seen'),3750)
+}
 function declutter(active){
  clear=active
  body.classList.toggle('clear',clear)
+ space.free=clear;space.recenter();hint(clear)
  const label=clear?'Show navigation':'View scene without labels'
  $('expandBtn').querySelector('use').setAttribute('href',clear?'#close':'#expand')
  $('expandBtn').setAttribute('aria-label',label);$('expandBtn').title=label
@@ -157,7 +172,12 @@ function onKey(e){
   else if(view!=='home')location.hash='#home'
   return
  }
- if(clear)return
+ if(clear){
+  const dir={ArrowLeft:[.134,0],ArrowRight:[-.134,0],ArrowUp:[0,.134],ArrowDown:[0,-.134],'+':[0,0,1.1],'=':[0,0,1.1],'-':[0,0,1/1.1]}[e.key]
+  if(dir){e.preventDefault();space.pan(...dir);hint(false);invalidate()}
+  if(e.key==='0'){space.recenter();invalidate()}
+  return
+ }
  const dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0
  if(!dir)return
  if(view==='home'){
@@ -169,46 +189,103 @@ function onKey(e){
  }
 }
 let panStart=null,suppressClick=false
+const touches=new Map()
+function gap(){
+ const [p,q]=[...touches.values()]
+ return p&&q?Math.hypot(p.x-q.x,p.y-q.y):0
+}
+function canDrag(e){
+ if(opening.open)return false
+ if(e.target.closest('button,header,.mobile-rail,.label,.bio,#back,.case-nav,#viewer')||e.button!==0)return false
+ return view==='home'||view==='about'&&(clear||!isSmall.matches)
+}
 window.addEventListener('pointermove',e=>{
- if(e.pointerType==='mouse'){
-  space.pointer.set((2*e.clientX/innerWidth-1),(1-2*e.clientY/innerHeight))
+ if(opening.open)return
+ if(e.pointerType==='mouse'&&!panStart){
+  if(view==='exhibit')return
+  space.pointer.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
   if(!quiet)invalidate()
  }
- if(!panStart||panStart.id!==e.pointerId)return
- const delta=e.clientX-panStart.x
- if(Math.abs(delta)>7){
-  panStart.moved=true;space.sliding=true
-  space.drag=-delta*space.windowBox[2]/innerWidth
+ if(!panStart||!touches.has(e.pointerId))return
+ if(clear&&touches.size>1){
+  const old=gap()
+  touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  if(old>2&&gap()>2)space.pan(0,0,gap()/old)
+  panStart.moved=true;invalidate()
+  return
+ }
+ if(panStart.id!==e.pointerId)return
+ const delta=e.clientX-panStart.x,dy=e.clientY-panStart.y
+ if(panStart.moved||Math.hypot(delta,dy)>6){
+  panStart.moved=true
+  if(panStart.rail){
+   space.sliding=true;space.drag=-delta*space.windowBox[2]/innerWidth
+  }else{
+   const p=touches.get(e.pointerId)
+   space.dragging=true
+   body.classList.add('looking')
+   hint(false)
+   space.pan((e.clientX-p.x)*3.3/innerWidth,(e.clientY-p.y)*3.1/innerHeight)
+  }
+  touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
   invalidate()
  }
 },{passive:true})
 document.documentElement.addEventListener('pointerleave',()=>space.pointer.set(0,0))
 window.addEventListener('pointerdown',e=>{
- if(view!=='home'||!isSmall.matches||e.target.closest('button,header,.mobile-rail')||e.button!==0)return
- panStart={x:e.clientX,id:e.pointerId,moved:false};suppressClick=false
+ suppressClick=false
+ if(!canDrag(e))return
+ touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(!panStart)panStart={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,rail:!clear&&isSmall.matches}
 })
+document.addEventListener('dragstart',e=>{if(e.target.closest('.pin'))e.preventDefault()})
 function finishPan(e){
- if(!panStart||e.pointerId!==panStart.id)return
+ if(!panStart||!touches.has(e.pointerId))return
+ touches.delete(e.pointerId)
+ if(touches.size){
+  const [id,p]=touches.entries().next().value
+  panStart={...p,id,rail:false,moved:true};return
+ }
  if(panStart.moved){
-  const d=panStart.x-e.clientX;space.sliding=false
-  if(Math.abs(d)>Math.min(58,innerWidth*.116)){
-   const to=exhibits[current].pin[0]+space.drag
-   const k=exhibits.reduce((best,item,i)=>Math.abs(item.pin[0]-to)<Math.abs(exhibits[best].pin[0]-to)?i:best,current)
-   select(k===current?current+Math.sign(d):k,true)
-  }else select(current)
+  if(panStart.rail){
+   const d=panStart.x-e.clientX;space.sliding=false
+   if(Math.abs(d)>Math.min(58,innerWidth*.116)){
+    const to=exhibits[current].pin[0]+space.drag
+    const k=exhibits.reduce((best,item,i)=>Math.abs(item.pin[0]-to)<Math.abs(exhibits[best].pin[0]-to)?i:best,current)
+    select(k===current?current+Math.sign(d):k,true)
+   }else select(current)
+  }else{
+   space.dragging=false
+   if(!clear)space.recenter()
+   body.classList.remove('looking')
+  }
   suppressClick=true
  }
- panStart=null
+ panStart=null;invalidate()
 }
 for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,finishPan)
+window.addEventListener('blur',()=>{
+ panStart=null;touches.clear();space.sliding=false;space.dragging=false
+ body.classList.remove('looking')
+ if(!clear)space.recenter()
+ invalidate()
+})
 window.addEventListener('click',e=>{
- if(suppressClick&&e.detail>0&&e.target.closest('.pin')){
-  e.preventDefault();suppressClick=false
- }
+ if(e.detail===0)return
+ if(suppressClick){e.preventDefault();e.stopPropagation();suppressClick=false;return}
+ if(!canDrag(e)||e.target.closest('a'))return
+ const i=space.pick(e.clientX,e.clientY)
+ if(i>=0&&!clear)location.hash=link(i)
+ invalidate()
 },true)
+window.addEventListener('wheel',e=>{
+ if(!clear||e.ctrlKey||space.unavailable)return
+ e.preventDefault();space.pan(0,0,Math.exp(-e.deltaY*.0012));hint(false);invalidate()
+},{passive:false})
 window.addEventListener('keydown',onKey)
 window.addEventListener('hashchange',()=>navigate())
 window.addEventListener('resize',resize,{passive:true})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();invalidate()}})
+document.addEventListener('lz-enter',()=>{last=performance.now();markSpace()})
 document.fonts.ready.then(resize)
 setMotion(quiet);navigate(true)

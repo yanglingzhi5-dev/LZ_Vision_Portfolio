@@ -3,13 +3,13 @@ import {readFile, writeFile, readdir, mkdir} from 'node:fs/promises'
 import {extname} from 'node:path'
 import './build.mjs'
 
-const types={'.svg':'image/svg+xml','.webp':'image/webp','.glb':'model/gltf-binary','.woff2':'font/woff2'}
+const types={'.svg':'image/svg+xml','.webp':'image/webp','.mp4':'video/mp4','.glb':'model/gltf-binary','.woff2':'font/woff2'}
 const files={}
 for(const dir of ['img','models','type','']){
   const base=dir?dir+'/':''
   for(const entry of await readdir('static/'+base)){
     const type=types[extname(entry)]
-    if(!type)continue
+    if(!type||entry==='shanshui-small.mp4')continue
     const key=base+entry
     const bytes=await readFile('static/'+key)
     files[key]='data:'+type+';base64,'+bytes.toString('base64')
@@ -22,17 +22,18 @@ function inline(key){
   return url
 }
 const css=(await readFile('style.css','utf8'))
-  .replace(/background-image:url\("\.\/static\/img\/courtyard\.webp"\);/,'')
   .replace(/url\("\.\/static\/([^"]+)"\)/g,(_,name)=>'url("'+inline(name)+'")')
 const js=await readFile('static/vision.js','utf8')
+const intro=await readFile('static/intro.js','utf8')
 const notices=await Promise.all(['Three-LICENSE.txt','Meshoptimizer-LICENSE.txt','type/Cormorant-Garamond-OFL.txt','type/Manrope-OFL.txt']
   .map(key=>readFile('static/'+key,'utf8')))
 const page=(await readFile('index.html','utf8'))
   .replace('./static/blossom.svg',()=>inline('blossom.svg'))
   .replace(/<link rel="preload"[^>]*>/g,'')
-  .replace('<link rel="stylesheet" href="./style.css">',()=>'<style>'+css+'</style>')
-  .replace('<script src="./static/vision.js" defer></script>','')
-  .replace('</body>',()=>'<script>window.LZ_OFFLINE='+JSON.stringify(files)+'</script>\n<script>'+
+  .replace('<link rel="stylesheet" href="./style.css?mesh=2">',()=>'<style>'+css+'</style>')
+  .replace('<script src="./static/intro.js?mesh=2" defer></script>','')
+  .replace('<script src="./static/vision.js?mesh=2" defer></script>','')
+  .replace('</body>',()=>'<script>window.LZ_OFFLINE='+JSON.stringify(files)+'</script>\n<script>'+intro+'</script>\n<script>'+
      js.replace(/<\/script/gi,'<\\/script')+'</script>\n<!--\n'+notices.join('\n').replaceAll('--','- -')+'-->\n</body>')
 if(!page.includes('window.LZ_OFFLINE=')||page.includes('src="./static/'))throw Error('Template has changed')
 await mkdir('dist',{recursive:true})
