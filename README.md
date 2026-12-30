@@ -4,7 +4,7 @@
 
 [![Lingzhi Yang’s portfolio with a miniature valley in a celadon bowl](static/social.jpg)](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/)
 
-Select a discipline to change the model. The framed button opens the corresponding section. Game Design appears first on a new visit. About, Projects, Contact and the six project sections are reserved for future work.
+Select a discipline to change the model. The framed button opens the corresponding section. Game Design appears first on a new visit. [About](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/#about) includes a portrait, background, influences, skills and creative philosophy. Projects, Résumé, Contact and the six project sections are reserved for future work.
 
 ## Explore
 
@@ -20,6 +20,8 @@ Run `npm ci`, `npm run build` and `npm start` with Node.js 20 or newer. Open [th
 
 - `src/content.js` defines the six models, camera angles, labels and URL slugs.
 - `src/main.js` manages selection and routes. The empty content area has a `data-section` attribute for each future page.
+- `src/about.js` coordinates the scroll path with normal document flow. `src/river.js` draws the skyline and moon bridge in SVG. `src/fish.js` animates the goldfish, its fins, the splash and the receding ripples on a small canvas.
+- `src/garden.js` reuses the valley model for the closing scene. The sketch, wireframe and still under `static/about/` share its camera. Without WebGL the still replaces the live model. Reduced motion shows the completed landscape and skips the fish animation.
 - `src/intro.js` controls the original LZ Vision film. Its small-screen version retains the full frame.
 - `src/space.js` and `src/light.js` draw the Blender models with Three.js, vertex colours, procedural shading and contact shadows. Only the selected model loads on entry. The miniature valley has continuous banks, a single pool, a turned celadon bowl and curved, tiled roofs. The viewer caches up to three models and suspends animation off the home page and in hidden tabs.
 - `static/img/` contains stills captured from the 3D viewer for devices without WebGL 2. `node src/audit.mjs` checks all six GLB exports and their matching previews.

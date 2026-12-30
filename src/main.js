@@ -1,10 +1,12 @@
 import {exhibits} from './content.js'
 import {Viewer} from './space.js'
+import {About} from './about.js'
 
 const $ = s => document.querySelector(s)
 const viewer = new Viewer($('#world'))
 const nav = $('nav'), indicator = $('nav i')
-const sections = {about:'About', projects:'Projects', contact:'Contact'}
+const sections = {about:'About', projects:'Projects', resume:'Résumé', contact:'Contact'}
+const story = new About($('#about'))
 const baseTitle = document.title
 let current = 0, onHome = false, returning = false
 const options = exhibits.map(({title},i)=>{
@@ -46,13 +48,16 @@ function route(first=false) {
  const hash=location.hash.slice(1)
  const index=exhibits.findIndex(el=>hash==='work/'+el.slug || hash==='projects/'+el.slug)
  const page=index!==-1||hash==='work'?'projects':Object.hasOwn(sections,hash)?hash:'home'
- const home=page==='home'
+ const home=page==='home',about=page==='about'
  nav.querySelectorAll('a').forEach(link=>{
   if(link.hash==='#'+page) link.setAttribute('aria-current','page')
   else link.removeAttribute('aria-current')
  })
+ document.body.classList.toggle('reading',about)
  $('#home').hidden=!home
- $('#detail').hidden=home
+ $('#about').hidden=!about
+ $('#detail').hidden=home||about
+ if(!about)story.hide()
  if(home){
   document.title=baseTitle
   if(!onHome) select(returning?current:0)
@@ -61,7 +66,7 @@ function route(first=false) {
   viewer.visible(false)
   const title=index<0?sections[page]:exhibits[index].title
   document.title=title+' — Lingzhi Yang'
-  $('#detail h1').textContent=title
+  if(!about)$('#detail h1').textContent=title
   $('#content').replaceChildren()
   $('#content').dataset.section=index<0?page:exhibits[index].slug
   if(index>=0)current=index
@@ -70,10 +75,9 @@ function route(first=false) {
  }
  onHome=home
  underline()
- if(!first) {
-  scrollTo(0,0)
-  $(home?'.profile h1':'#detail h1').focus({preventScroll:true})
- }
+ if(!first||about)scrollTo(0,0)
+ if(about)story.show()
+ if(!first)$(home?'.profile h1':about?'#about h1':'#detail h1').focus({preventScroll:true})
 }
 window.addEventListener('hashchange',()=>route())
 for(const link of document.querySelectorAll('header a[href="#home"]')){

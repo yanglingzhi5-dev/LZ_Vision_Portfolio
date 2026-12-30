@@ -5,7 +5,7 @@ import './build.mjs'
 
 const types={'.svg':'image/svg+xml','.webp':'image/webp','.mp4':'video/mp4','.glb':'model/gltf-binary','.woff2':'font/woff2'}
 const files={}
-for(const dir of ['img','models','type','']){
+for(const dir of ['img','about','models','type','']){
   const base=dir?dir+'/':''
   for(const entry of await readdir('static/'+base)){
     const type=types[extname(entry)]
@@ -30,9 +30,9 @@ const notices=await Promise.all(['Three-LICENSE.txt','Meshoptimizer-LICENSE.txt'
 const page=(await readFile('index.html','utf8'))
   .replace('./static/blossom.svg',()=>inline('blossom.svg'))
   .replace(/<link rel="preload"[^>]*>/g,'')
-  .replace('<link rel="stylesheet" href="./style.css?celadon=3">',()=>'<style>'+css+'</style>')
+  .replace(/<link rel="stylesheet" href="\.\/style\.css\?celadon=\d+">/,()=>'<style>'+css+'</style>')
   .replace('<script src="./static/intro.js?celadon=1" fetchpriority="high" defer></script>','')
-  .replace('<script src="./static/vision.js?celadon=4" defer></script>','')
+  .replace(/<script src="\.\/static\/vision\.js\?celadon=\d+" defer><\/script>/,'')
   .replace('</body>',()=>'<script>window.LZ_OFFLINE='+JSON.stringify(files)+'</script>\n<script>'+intro+'</script>\n<script>'+
      js.replace(/<\/script/gi,'<\\/script')+'</script>\n<!--\n'+notices.join('\n').replaceAll('--','- -')+'-->\n</body>')
 if(!page.includes('window.LZ_OFFLINE=')||page.includes('src="./static/'))throw Error('Template has changed')

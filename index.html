@@ -20,9 +20,9 @@
   <link rel="icon" href="./static/blossom.svg" type="image/svg+xml">
   <link rel="preload" href="./static/type/cormorant-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./static/type/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?celadon=3">
+  <link rel="stylesheet" href="./style.css?celadon=5">
   <script src="./static/intro.js?celadon=1" fetchpriority="high" defer></script>
-  <script src="./static/vision.js?celadon=4" defer></script>
+  <script src="./static/vision.js?celadon=5" defer></script>
 </head>
 <body class="arriving">
 <svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -51,6 +51,7 @@
       <a href="#home" aria-current="page">Home</a>
       <a href="#about">About</a>
       <a href="#projects">Projects</a>
+      <a href="#resume">Résumé</a>
       <a href="#contact">Contact</a>
       <i aria-hidden="true"></i>
     </nav>
@@ -87,6 +88,66 @@
         <span>View Game Design</span><svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
     </section>
+  </main>
+  <main id="about" hidden>
+    <div class="portrait">
+      <img class="portrait-photo" width="2560" height="1707" alt="Lingzhi Yang in a shaft of sunlight beside a glass decorated with a goldfish.">
+      <div class="byline">
+        <h1 tabindex="-1">Lingzhi Yang</h1>
+        <p>Game Designer &amp; Interactive Artist</p>
+      </div>
+    </div>
+
+    <section class="chapter" id="story">
+      <div class="plate">
+        <h2>Hi, I’m<br> <em>Lingzhi Yang.</em></h2>
+        <div class="painting" id="bund" role="img" aria-label="The Shanghai skyline across the Huangpu River."></div>
+      </div>
+      <div class="prose">
+        <p>I grew up in Shanghai and now live in Vancouver. I’m currently working towards my BSc at Simon Fraser University’s School of Interactive Arts and Technology (SIAT), with concentrations in Artificial Intelligence and Data Science for Human-Centred Systems, and Extended Reality and Game Design.</p>
+        <p>I’ve been making games independently for the past year and a half. I recently started <strong>LZ Vision</strong>, my own creative brand. Outside of games, I also work in interaction design, 3D modelling and animation, and video production.</p>
+        <p>One of my favourite things about making games is handing someone the controls for the first time and watching what they do with something that once existed only in my head.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="inspiration">
+      <div class="plate">
+        <h2>What shapes<br> <em>my work</em></h2>
+        <div class="painting" id="film" role="img" aria-label="A strip of film curls into a moon bridge."></div>
+      </div>
+      <div class="prose">
+        <p>My interest in visual storytelling started with movies. The more I travel and experience different cultures, the more I appreciate how much a single shot can tell you about a place and the people who live there.</p>
+        <p>Growing up in Shanghai, I developed a particular fondness for classical Chinese literature and folk tales. I’m currently developing an independent game inspired by Tao Yuanming’s <em>The Peach Blossom Spring</em> (<span lang="zh-Hans">桃花源记</span>).</p>
+        <p>I often know exactly how I want something to look long before I know how to make it. Sometimes that means picking up a new piece of software or spending hours learning a technique I’ve never tried before.</p>
+        <p>AI has become part of that process for me. When I’m stuck, I’ll often use it to explore different approaches or find out what I need to learn next. As these tools become more capable, I think having a good eye and trusting your own creative judgement will matter even more.</p>
+      </div>
+    </section>
+
+    <section id="skills">
+      <h2>Skills &amp; <em>Tools</em></h2>
+      <dl>
+        <div><dt>Programming Languages</dt><dd>C#, Java, Python, JavaScript</dd></div>
+        <div><dt>Web Development</dt><dd>HTML, CSS, Three.js</dd></div>
+        <div><dt>Game Development</dt><dd>Unity, Level Design, Gameplay Prototyping, Playtesting</dd></div>
+        <div><dt>Development Tools</dt><dd>Git, GitHub, Visual Studio Code</dd></div>
+        <div><dt>3D Art &amp; Animation</dt><dd>Blender, Maya, Modelling, Texturing, Lighting, Animation, Rendering</dd></div>
+        <div><dt>Interaction &amp; Visual Design</dt><dd>Figma, Photoshop, UI/UX, Wireframing, Prototyping</dd></div>
+        <div><dt>Film &amp; Video Production</dt><dd>DaVinci Resolve, Video Editing, Colour Grading, Cinematography, Storyboarding</dd></div>
+        <div><dt>Artificial Intelligence</dt><dd>Machine Learning, Natural Language Processing, AI-Assisted Creation</dd></div>
+      </dl>
+    </section>
+
+    <section id="philosophy" aria-label="My philosophy">
+      <p><span>Aesthetic judgement shapes my vision.</span>
+        <em>Technology expands what’s possible.</em>
+        <span>Execution brings it to life.</span></p>
+      <div id="garden" role="img" aria-label="A sketch becomes a wireframe, then a miniature landscape in a celadon bowl.">
+        <img data-art="sketch" alt="">
+        <img data-art="mesh" class="reveal" alt="">
+        <div class="reveal finish"><img data-art="valley" alt=""><canvas aria-hidden="true"></canvas></div>
+      </div>
+    </section>
+    <div class="stream" aria-hidden="true"><canvas id="goldfish"></canvas></div>
   </main>
   <main id="detail" hidden>
     <h1 tabindex="-1"></h1>

@@ -9,6 +9,10 @@ varying vec3 nrm,pos,swatch;
 uniform mat4 objectSpace, lightV;
 uniform float materialKind,clockTime;
 varying vec3 vShadow,lNormal;
+#ifdef RIVER
+ uniform vec3 impact;
+ uniform float rippleAge;
+#endif
 void main(){
  vec4 wp=modelMatrix*vec4(position,1.);
  nrm=normalize(normalMatrix*normal);
@@ -19,12 +23,26 @@ void main(){
  float breeze=sin(1.16*clockTime+pos.x*6.+pos.y*3.)+.48*sin(1.7*clockTime+pos.z*5.);
  if(materialKind==11.)pos.x+=.00265*breeze;
  if(materialKind==5.)pos.y+=.0007*sin(40.*pos.z-2.9*clockTime+pos.x*9.);
+ #ifdef RIVER
+ if(rippleAge>0.){
+   vec2 delta=pos.xz-impact.xz;
+   float r=length(delta);
+   float phase=r-.122*rippleAge;
+   float wave=exp(-abs(phase+.017)*28.-r*6.)*smoothstep(0.,.12,rippleAge);
+   pos.y+=.005*wave*sin(184.*phase);
+   if(materialKind==8.)pos.xz+=delta/max(r,.001)*wave*.023;
+ }
+ #endif
  if(materialKind==9.)pos.y+=.0012*sin(28.*pos.x-2.2*clockTime);
  gl_Position=projectionMatrix*viewMatrix*inverse(objectSpace)*vec4(pos,1.);
 }`
 const objectFrag=/*glsl*/`
 varying vec3 nrm,pos,swatch;
 uniform sampler2D lightDepth;
+#ifdef RIVER
+ uniform vec3 impact;
+ uniform float rippleAge;
+#endif
 varying vec3 vShadow,lNormal;
 uniform float roomLight,garden;
 float sun(vec3 n){
@@ -110,6 +128,15 @@ void main(){
    float fleck=smoothstep(.72,.985,lens)*smoothstep(.42,.83,ribbon);
    c=mix(vec3(.013,.123,.122),vec3(.077,.353,.308),ribbon*.63+q*.23+lake*.14);
    c+=vec3(.215,.33,.282)*fleck+vec3(.021,.038,.035)*q;
+   #ifdef RIVER
+   if(rippleAge>0.){
+    float r=distance(pos.xz,impact.xz);
+    float v=r-.122*rippleAge;
+    float waves=sin(184.*v);
+    float falloff=exp(-abs(v+.028)*29.-r*6.)*smoothstep(.0,.11,rippleAge);
+    c+=vec3(.54,.83,.75)*falloff*(pow(max(0.,waves),4.)+.17*waves);
+   }
+   #endif
    sheen=.2;
  }else if(materialKind==6.){sheen=.34;}
  else if(materialKind==10.){
@@ -219,7 +246,7 @@ function wireframe(mesh,on){
 
 const kind={Walnut:1,Leather:1,Bark:1,Maple:2,Bamboo:2,Hair:2,Cotton:3,Silk:3,Straw:3,Stone:4,Slate:4,Water:5,Iris:6,Obsidian:6,Ceramic:6,Gilded_Carp:6,Projector:6,Reel0:6,Reel1:6,Glow:7,CutPaper:8,Ivory:8,Inlay:8,Boat:8,PaintedSun:8,PaintedWater:9,Celadon:10,Bloom:11,Floret:11,Moss:12,Turf:12,Cliff:13,Brass:14,Conifer:15,Paving:4,Drift:8}
 
-function exhibit(obj,info){
+export function exhibit(obj,info){
  const group=new T.Group()
  group.add(obj)
  const bounds=new T.Box3().setFromObject(obj,true)
@@ -261,7 +288,7 @@ function animateJoints(piece,t) {
  }
  if(Iris)Iris.node.scale.y=Iris.s.y*(1-.94*Math.exp(-(((t%5.7)-4.43)**2)*166))
 }
-function release(piece) {
+export function release(piece) {
  piece.obj.traverse(m=>{
   if(!m.isMesh)return
   const u=m.userData

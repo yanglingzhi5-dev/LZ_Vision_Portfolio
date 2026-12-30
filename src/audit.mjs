@@ -37,3 +37,11 @@ for(const file of previews){
   assert.equal(b.toString('ascii',8,12),'WEBP')
 }
 console.log('All six Blender exports have local geometry and vertex colours. No texture or image dependencies.')
+for(const name of ['portrait','portrait-small','valley','sketch','mesh']){
+  const b=await readFile('static/about/'+name+'.webp')
+  assert.equal(b.toString('ascii',8,12),'WEBP')
+  if(name.startsWith('portrait')&&b.toString('ascii',12,16)==='VP8X'){
+    assert.equal(b[20]&12,0,'Photograph contains EXIF or XMP metadata')
+  }
+}
+console.log('About photographs and landscape layers verified.')
