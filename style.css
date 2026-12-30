@@ -269,7 +269,7 @@ nav a{white-space:nowrap}
 }
 #about{scroll-margin-top:180px;position:relative;--space:clamp(64px,6.8 * var(--unit),134px)}
 .portrait{isolation:isolate;position:relative;height:clamp(38 * var(--unit),74 * var(--vh),49 * var(--unit));overflow:hidden;background:#151e1d}
-.portrait-photo,.painting svg,#garden .reveal{-webkit-mask-image:var(--veil);mask-image:var(--veil)}
+.portrait-photo,#garden .reveal{-webkit-mask-image:var(--veil);mask-image:var(--veil)}
 .portrait-photo{
  position:absolute;top:0;right:0;height:100%;width:auto;display:block;
  --veil:linear-gradient(to right,transparent,#000 26%)
@@ -291,9 +291,6 @@ nav a{white-space:nowrap}
 .prose strong{font-weight:800}
 .prose em{font-family:var(--serif);font-size:1.21em;line-height:1;font-weight:700;white-space:normal}
 .prose [lang]{white-space:nowrap}
-.plate{align-self:center}
-.painting{width:115%;margin:calc(2.1 * var(--unit)) 0 0 -9%;position:relative;aspect-ratio:760/400;mix-blend-mode:multiply;pointer-events:none}
-.painting svg{width:100%;height:auto;display:block;stroke:#476955;stroke-width:1.8;opacity:.76;--veil:linear-gradient(90deg,transparent,black 13% 87%,transparent)}
 #skills h2{font-size:calc(6.45 * var(--unit))}
 #skills dl{
  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,auto);grid-auto-flow:column;
@@ -323,7 +320,6 @@ nav a{white-space:nowrap}
 #goldfish{position:absolute;top:0;left:0;display:block;pointer-events:none;transform-origin:0 0}
 @media (min-width:801px) and (max-width:1110px){
  .chapter{grid-template-columns:37% 1fr;column-gap:5%}
- .painting{width:114%;margin-left:-10%}
  .prose{font-size:clamp(16px,1.7vw,18px)}
  #skills dl div{padding-left:2.85em}
  #skills dt{font-size:1.25em}
@@ -336,10 +332,10 @@ nav a{white-space:nowrap}
  #about{--space:clamp(48px,9.5vw,76px)}
  #story{padding-top:var(--space)}
  .chapter{display:block}
- .plate{display:flex;align-items:center;justify-content:space-between}
  #about h2{font-size:7.2vw}
- .painting{margin:0 -3vw 0 0;width:51%}
- .prose{font-size:clamp(16px,2.6vw,18px);padding-top:4vw;line-height:1.68}
+ .chapter h2 br{display:none}
+ .chapter h2 em{white-space:nowrap}
+ .prose{font-size:clamp(16px,2.6vw,18px);padding-top:clamp(66px,14vw,84px);line-height:1.68}
  .prose p+p{margin-top:1.15em}
  #skills dl{grid-template-columns:1fr;grid-template-rows:auto;grid-auto-flow:row;margin-top:4vw}
  #skills dl div{padding:1.05em 0 1.05em 2.95em;font-size:clamp(14px,2.6vw,17px)}
@@ -358,13 +354,9 @@ nav a{white-space:nowrap}
  .byline{top:auto;bottom:7.1%;left:0;width:100%;text-align:center;transform:none}
  .byline h1{font-size:12.65vw}
  .byline p{font-size:4.03vw;margin-top:.62em}
- .plate{display:block}
  #about h2{font-size:11.7vw}
  #about #inspiration h2{font-size:10.45vw}
- .plate h2 em{white-space:nowrap}
- .plate h2 br{display:none}
- .painting{width:111%;margin:4.2vw 0 0 -5.5%}
- .prose{padding-top:5.2vw;letter-spacing:0}
+ .prose{letter-spacing:0}
  #philosophy{min-height:calc(90 * var(--vh));gap:10vw;padding-bottom:calc(var(--space) + 7 * var(--vh) + env(safe-area-inset-bottom))}
  #philosophy p{font-size:5.85vw;letter-spacing:-.038em}
  #garden{width:110%}
@@ -373,7 +365,9 @@ nav a{white-space:nowrap}
  .reading .page{--gutter:4vw}
  #philosophy{display:grid;grid-template-columns:52% 49%;gap:0;min-height:86vh;padding-block:9vw}
  #philosophy p{font-size:3.17vw;text-align:left}
- .prose{padding-top:3vw}
+}
+@media (max-width:800px) and (prefers-reduced-motion:reduce){
+ .prose{padding-top:1.3em}
 }
 @media (prefers-reduced-motion:reduce){
  .stream{display:none}

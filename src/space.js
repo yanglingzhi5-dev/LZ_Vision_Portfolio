@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {LightStage} from './light.js'
+import {glazePorcelain} from './porcelain.js'
 import {attachRenderer,sceneFile,sizeRenderer} from './base.js'
 import {asset,clamp,exhibits} from './content.js'
 
@@ -39,6 +40,10 @@ void main(){
 const objectFrag=/*glsl*/`
 varying vec3 nrm,pos,swatch;
 uniform sampler2D lightDepth;
+#ifdef PORCELAIN
+ uniform vec4 vessel;
+ uniform sampler2D underglaze;
+#endif
 #ifdef RIVER
  uniform vec3 impact;
  uniform float rippleAge;
@@ -200,6 +205,22 @@ void main(){
    mixed=c*vec3(1.17,1.11,1.09);
    mixed+=vec3(.14,.11,.087)*pow(sat(sin(pos.y*246.+noise(pos*32.)*2.4+clockTime*1.7)),9.);
  }
+ #ifdef PORCELAIN
+  vec3 clay=(pos-vessel.xyz)*vessel.w;
+  vec2 uv=vec2(.5+atan(clay.x,clay.z)/6.2831853,clay.y);
+  vec2 dx=dFdx(uv),dy=dFdy(uv);
+  dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
+  float coat=1.-textureGrad(underglaze,uv,dx,dy).r;
+  float exterior=smoothstep(.386,.402,length(clay.xz))+
+     (1.-smoothstep(.064,.102,clay.y))*smoothstep(.327,.35,length(clay.xz));
+  float pigment=sat(coat*exterior*(.95+.1*noise(410.*pos)));
+  vec3 ceramic=mix(vec3(.94,.99,1.),vec3(.012,.125,.47),pow(pigment,.64));
+  ceramic=mix(ceramic,vec3(.003,.038,.198),smoothstep(.68,.98,pigment)*.92);
+  float studio=pow(sat(1.-abs(n.x+.47+.18*n.y)),27.)+.58*pow(sat(1.-abs(n.x-.75+.08*n.y)),20.);
+  float gloss=pow(sat(dot(n,normalize(vec3(-.44,.46,.89)))),58.);
+  mixed=swatch*ceramic*(.55+.61*direct+sky+.14*n.y);
+  mixed+=vec3(.93,.97,1.)*(.18*studio*sat(n.z)+.31*gloss+.12*pow(1.-abs(n.z),3.));
+ #endif
  // Preserve wood highlights and warm reflected fill while keeping dark cores.
  mixed=mixed/(vec3(.97)+.18*mixed);
  gl_FragColor=vec4(pow(max(mixed,vec3(.001)),vec3(.454545)),1.);
@@ -252,6 +273,7 @@ export function exhibit(obj,info){
  const bounds=new T.Box3().setFromObject(obj,true)
  const dim=bounds.getSize(new T.Vector3())
  obj.position.sub(bounds.getCenter(new T.Vector3()))
+ group.updateMatrixWorld(true)
  const root={value:new T.Matrix4()},time={value:0}
  const joints={}
  obj.traverse(mesh=>{
@@ -260,6 +282,7 @@ export function exhibit(obj,info){
    objectSpace:root,clockTime:time,lightV:{value:new T.Matrix4()},lightDepth:{value:null},
    roomLight:{value:info.file==='guesthouse'?1:0},garden:{value:info.file==='valley'?1:0},materialKind:{value:kind[mesh.name]||0}
   },vertexShader:objectVertex,fragmentShader:objectFrag})
+  if(mesh.name==='Porcelain')glazePorcelain(mesh)
   if(['Boat','Gilded_Carp','Line','Reel0','Reel1','Iris'].includes(mesh.name)){
    joints[mesh.name]={node:mesh,p:mesh.position.clone(),s:mesh.scale.clone()}
   }

@@ -25,11 +25,14 @@ function swim(c,t,drive,trail){
  const a=t*3.85+drive,hip=sin(a)*3,tail=sin(a-1.2)*12
  const silk=tint(c,-14,0,-118,0,['#e05116dc','#f9994787','#ffcb825f','#fff4cf25'])
  if(trail){
+  c.save()
+  c.globalAlpha*=trail
   for(let i=0;i<3;i++){
    const y=(i-1)*8,u=sin(a-2.5+i*.4)*16,v=sin(a-3.8+i*.35)*22
    const wash=tint(c,-54,0,-184,0,['#f6ab6059','#7da7887d','#88a68a00'])
    mark(c,`M-55 ${tail+y} C-112 ${u+2*y} -119 ${v+y} -184 ${y+v*.4}`,null,wash,i===1?1.6:.9)
   }
+  c.restore()
  }
  for(const s of [-1,1]){
   const fin=sin(a-1.92+s*.39)*14+s*26,tip=sin(a-2.65+s*.49)*17+s*27
@@ -124,21 +127,12 @@ export class Goldfish {
   ctx.lineJoin=ctx.lineCap='round'
   return ctx
  }
- draw(p,time,dt,film,impact){
-  const {x,y,angle,scale,alpha=1,leap=false}=p
+ draw(p,time,dt,impact){
+  const {x,y,angle,scale,alpha=1,leap=false,wake=1}=p
   const c=this.place(x,y)
-  // The fish passes behind the masonry and is visible through the arch.
-  if(film&&y>film.y&&y<film.y+film.h+110){
-   const k=film.w/760/this.unit
-   c.translate((film.x-x)/this.unit,(film.y-y)/this.unit)
-   c.scale(k,k)
-   const cut=new Path2D('M240 257c66-8 134-107 224-107s135 93 232 106H547a83 83 0 0 0-166 0Z')
-   cut.rect(-2000,-2000,5000,5000)
-   c.clip(cut,'evenodd')
-   c.scale(1/k,1/k)
-   c.translate((x-film.x)/this.unit,(y-film.y)/this.unit)
-  }
-  if(leap){
+  // Only the destination has a water surface. Leave the whole tail above
+  // the landscape during takeoff, even if it trails below the landing line.
+  if(impact?.diving){
    c.save()
    c.beginPath()
    c.rect(-220,-220,440,220+(impact.y-y)/this.unit)
@@ -148,15 +142,15 @@ export class Goldfish {
   c.rotate(angle)
   c.scale(scale,cos(angle)<-.06?-scale:scale)
   this.turn+=dt*(leap?6:0)
-  swim(c,time,this.turn,!leap&&scale>.7)
+  swim(c,time,this.turn,!leap&&scale>.7?wake:0)
   if(!leap&&scale>.7){
    for(let j=0;j<3;j++){
     const u=(time*.31+j*.34)%1
-    c.globalAlpha=.65*alpha*Math.sin(PI*u)
+    c.globalAlpha=.65*alpha*wake*Math.sin(PI*u)
     dot(c,31+u*18+5*sin(6*u+j),-47*u,1+u*3,1+u*3,'#fcfff999','#729a8f',.9)
    }
   }
-  if(leap){
+  if(impact?.diving){
    c.restore()
    if(impact.age>0){
     c.translate((impact.x-x)/this.unit,(impact.y-y)/this.unit)

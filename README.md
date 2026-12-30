@@ -20,7 +20,8 @@ Run `npm ci`, `npm run build` and `npm start` with Node.js 20 or newer. Open [th
 
 - `src/content.js` defines the six models, camera angles, labels and URL slugs.
 - `src/main.js` manages selection and routes. The empty content area has a `data-section` attribute for each future page.
-- `src/about.js` coordinates the scroll path with normal document flow. `src/river.js` draws the skyline and moon bridge in SVG. `src/fish.js` animates the goldfish, its fins, the splash and the receding ripples on a small canvas.
+- `src/about.js` measures the space below each heading to keep the scroll path clear of text. `src/fish.js` animates the goldfish, its fins, the splash and the receding ripples on a small canvas.
+- `src/porcelain.js` draws the cobalt landscape on the Interaction Design and Storyboards brush holders. The rim and inner wall stay white.
 - `src/garden.js` reuses the valley model for the closing scene. The sketch, wireframe and still under `static/about/` share its camera. Without WebGL the still replaces the live model. Reduced motion shows the completed landscape and skips the fish animation.
 - `src/intro.js` controls the original LZ Vision film. Its small-screen version retains the full frame.
 - `src/space.js` and `src/light.js` draw the Blender models with Three.js, vertex colours, procedural shading and contact shadows. Only the selected model loads on entry. The miniature valley has continuous banks, a single pool, a turned celadon bowl and curved, tiled roofs. The viewer caches up to three models and suspends animation off the home page and in hidden tabs.
