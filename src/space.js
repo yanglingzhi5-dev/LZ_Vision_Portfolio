@@ -1,13 +1,13 @@
 import * as T from 'three'
 import {LightStage} from './light.js'
-import {DEG,lerp,smooth,attachRenderer,sceneFile,sizeRenderer} from './base.js'
-import {asset,clamp,exhibits,isSmall} from './content.js'
-export {Courtyard} from './walk.js'
+import {attachRenderer,sceneFile,sizeRenderer} from './base.js'
+import {asset,clamp,exhibits} from './content.js'
 
-// The smaller gallery viewer shares the material language of the physical set.
+// Preserve the Blender vertex paint. Inlay, wood, leaves and glaze are shaded in model space.
 const objectVertex=/*glsl*/`
 varying vec3 nrm,pos,swatch;
 uniform mat4 objectSpace, lightV;
+uniform float materialKind,clockTime;
 varying vec3 vShadow,lNormal;
 void main(){
  vec4 wp=modelMatrix*vec4(position,1.);
@@ -16,7 +16,11 @@ void main(){
  lNormal=mat3(objectSpace)*mat3(modelMatrix)*normal;
  vShadow=(lightV*vec4(pos,1.)).xyz*.5+.5;
  swatch=color.rgb;
- gl_Position=projectionMatrix*viewMatrix*wp;
+ float breeze=sin(1.16*clockTime+pos.x*6.+pos.y*3.)+.48*sin(1.7*clockTime+pos.z*5.);
+ if(materialKind==11.)pos.x+=.00265*breeze;
+ if(materialKind==5.)pos.y+=.0013*sin(40.*pos.z-2.9*clockTime+pos.x*9.);
+ if(materialKind==9.)pos.y+=.0012*sin(28.*pos.x-2.2*clockTime);
+ gl_Position=projectionMatrix*viewMatrix*inverse(objectSpace)*vec4(pos,1.);
 }`
 const objectFrag=/*glsl*/`
 varying vec3 nrm,pos,swatch;
@@ -47,13 +51,30 @@ float noise(vec3 p){
  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
  mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
 }
+// Crazing in a translucent celadon glaze. Periodic mapping around the thrown rim.
+float glaze(vec3 p){
+ vec2 q=vec2(atan(p.z*1.18,p.x)*30.,p.y*39.);
+ q+=.55*noise(p*26.)+.109*noise(p*93.);
+ vec2 tile=floor(q);
+ vec2 fraction=fract(q);
+ float d1=9.,d2=10.;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  vec2 v=vec2(float(x),float(y));
+  vec2 id=tile+v;
+  vec2 point=.13+.74*vec2(hash(vec3(id,10.)),hash(vec3(id,52.)));
+  vec2 delta=v+point-fraction;
+  float length2=dot(delta,delta);
+  d2=min(d2,max(d1,length2));d1=min(d1,length2);
+ }
+ return 1.-smoothstep(.0,.034+fwidth(d2-d1)*.36,d2-d1);
+}
 float sat(float v){return clamp(v,0.,1.);}
 void main(){
  vec3 n=normalize(nrm)*(gl_FrontFacing?1.:-1.);
  if(dot(n,n)<.4)n=vec3(0.,.62,.78);
  vec3 l=normalize(vec3(-.61,.89,.62)),rim=normalize(vec3(.6,.53,-.42));
  vec3 localN=normalize(lNormal)*(gl_FrontFacing?1.:-1.);
- float lightVisibility=sun(localN);
+ float lightVisibility=.23+.77*sun(localN);
  float diffuse=sat(.25+dot(localN,normalize(vec3(-.7,1.28,.74)))*.75);
  float sky=sat(dot(n,l))*.25;
  float interior=0.;
@@ -80,11 +101,18 @@ void main(){
    c*=.58+.42*noise(pos*19.)+.33*fine+.16*noise(pos*44.);
    c=mix(c,vec3(.16,.182,.05)*(.81+fine*.43),lichen*.71);
  }else if(materialKind==5.){
-   c+=vec3(.115,.33,.27)*pow(sat(sin(212.*pos.z+noise(pos*36.)*6.+clockTime*2.74)),14.);
-   sheen=.12;
+   float undulation=noise(44.*pos-vec3(0.,0.,clockTime*.55));
+   float wave=sin(242.*pos.z+undulation*7.+noise(21.*pos)*4.-clockTime*4.7);
+   c=mix(c,vec3(.018,.26,.231),.31)+vec3(.066,.166,.124)*undulation;
+   c+=vec3(.45,.75,.58)*pow(sat(wave),12.)*smoothstep(.37,.77,undulation);
+   sheen=.2;
  }else if(materialKind==6.){sheen=.34;}
+ else if(materialKind==10.){c*=1.-.185*glaze(pos);sheen=.42;}
+ else if(materialKind==11.)c*=1.19;
+ else if(materialKind==12.)c*=.55+.47*noise(38.*pos)+.46*fine;
+ else if(materialKind==13.)c*=.56+.58*noise(pos*vec3(45.,7.,37.))+.31*fine;
  float direct=diffuse*lightVisibility;
- vec3 mixed = c*(vec3(.149,.119,.117)+vec3(.102,.138,.192)*(n.y*.5+.5)+vec3(1.,.84,.585)*(1.68*direct+sky)+vec3(1.74,1.07,.58)*edge);
+ vec3 mixed = c*(vec3(.257,.228,.218)+vec3(.119,.17,.24)*(n.y*.5+.5)+vec3(1.,.865,.68)*(1.59*direct+sky)+vec3(1.32,1.09,.72)*edge);
  mixed+=c*vec3(2.1,.8,.26)*interior+vec3(.18,.046,.007)*interior;
  if(materialKind==2. && pos.y>.29){
    float soft=sat(localN.z*.68+.48)*smoothstep(.22,.52,pos.y);
@@ -92,6 +120,15 @@ void main(){
  }
  float spec=pow(sat(dot(n,normalize(vec3(-.46,.74,1.49)))),materialKind==6.?43.:23.);
  mixed+=vec3(1.,.82,.59)*sheen*(spec*(.4+.6*lightVisibility)+edge*.62);
+ if(materialKind==10.){
+   float fres=pow(1.-abs(n.z),3.);
+   mixed=mixed*.69+.30*c+vec3(.49,.61,.54)*fres*.55;
+   float strip=pow(max(0.,1.-abs(n.x+.41+n.y*.12)),14.)*smoothstep(-.8,.09,n.y);
+   mixed+=vec3(.23,.24,.21)*strip;
+ }
+ if(materialKind==11.)mixed+=c*.18;
+ if(materialKind==3.)mixed*=.92+.095*sin(pos.y*685.)*sin(pos.x*725.);
+ if(materialKind==5.)mixed+=c*.23;
  if(materialKind==7.)mixed+=vec3(.94,.47,.135)*(.96+.04*sin(clockTime*2.55));
  if(materialKind==8.){
    mixed=mix(mixed,c*vec3(1.14,1.06,.95),.64)*(.944+.092*fine);
@@ -144,158 +181,293 @@ function wireframe(mesh,on){
  mesh.material=on?cache.edges:cache.colour
 }
 
-const kind={Walnut:1,Maple:2,Bamboo:2,Hair:2,Cotton:3,Straw:3,Stone:4,Slate:4,Water:5,Obsidian:6,Ceramic:6,Gilded_Carp:6,Glow:7,CutPaper:8,Ivory:8,Inlay:8,Boat:1,PaintedSun:7,PaintedWater:9}
-const modelCache=new Map()
-async function fetchPiece(info){
- if(modelCache.has(info.file))return modelCache.get(info.file)
- const result=sceneFile(info.file)
- .then((obj)=>{
-  const group=new T.Group()
-  group.add(obj)
-  const bounds=new T.Box3().setFromObject(obj,true)
-  const dim=bounds.getSize(new T.Vector3())
-  obj.position.sub(bounds.getCenter(new T.Vector3()))
-  const root={value:new T.Matrix4()},time={value:0}
-  obj.traverse(mesh=>{
-   if(!mesh.isMesh)return
-   mesh.material=new T.ShaderMaterial({vertexColors:true,side:T.DoubleSide,uniforms:{
-    objectSpace:root,clockTime:time,lightV:{value:new T.Matrix4()},lightDepth:{value:null},roomLight:{value:info.file==='guesthouse'?1:0},materialKind:{value:kind[mesh.name]||0}
-   },vertexShader:objectVertex,fragmentShader:objectFrag})
-  })
-  const boat=obj.children.find(m=>m.name==='Boat')
-  return {obj,group,dim,root,time,boat,origin:boat?.position.clone()}
- }).catch(e=>{modelCache.delete(info.file);throw e})
- modelCache.set(info.file,result)
- return result
+const kind={Walnut:1,Leather:1,Bark:1,Maple:2,Bamboo:2,Hair:2,Cotton:3,Silk:3,Straw:3,Stone:4,Slate:4,Water:5,Iris:6,Obsidian:6,Ceramic:6,Gilded_Carp:6,Projector:6,Reel0:6,Reel1:6,Glow:7,CutPaper:8,Ivory:8,Inlay:8,Boat:8,PaintedSun:8,PaintedWater:9,Celadon:10,Bloom:11,Floret:11,Moss:12,Turf:12,Cliff:13}
+
+function exhibit(obj,info){
+ const group=new T.Group()
+ group.add(obj)
+ const bounds=new T.Box3().setFromObject(obj,true)
+ const dim=bounds.getSize(new T.Vector3())
+ obj.position.sub(bounds.getCenter(new T.Vector3()))
+ const root={value:new T.Matrix4()},time={value:0}
+ const joints={}
+ obj.traverse(mesh=>{
+  if(!mesh.isMesh)return
+  mesh.material=new T.ShaderMaterial({vertexColors:true,side:T.DoubleSide,uniforms:{
+   objectSpace:root,clockTime:time,lightV:{value:new T.Matrix4()},lightDepth:{value:null},
+   roomLight:{value:info.file==='guesthouse'?1:0},materialKind:{value:kind[mesh.name]||0}
+  },vertexShader:objectVertex,fragmentShader:objectFrag})
+  if(['Boat','Gilded_Carp','Line','Reel0','Reel1','Iris'].includes(mesh.name)){
+   joints[mesh.name]={node:mesh,p:mesh.position.clone(),s:mesh.scale.clone()}
+  }
+ })
+ // Fit the actual rotated silhouette rather than an oversized axis-aligned box.
+ group.rotation.set(info.pitch,info.yaw,0,'XYZ')
+ group.updateMatrixWorld(true)
+ const posed=new T.Box3().setFromObject(group,true)
+ const size=posed.getSize(new T.Vector3()), center=posed.getCenter(new T.Vector3())
+ group.rotation.set(0,0,0)
+ return {obj,group,dim,root,time,size,center,joints}
 }
-export class Inspection {
- constructor(el,onChange){
-  this.area=el;this.canvas=el.querySelector('canvas');this.change=onChange
+function animateJoints(piece,t) {
+ const {Boat,Gilded_Carp:fish,Line,Iris,Reel0,Reel1}=piece.joints
+ if(Boat){
+  Boat.node.position.set(Boat.p.x+.116*Math.sin(t*.41),Boat.p.y+.005*Math.sin(t*2.15),Boat.p.z)
+  for(const reel of [Reel0,Reel1])if(reel)reel.node.rotation.z=-t*.83
+ }
+ if(fish&&Line){
+  const angle=.048*Math.sin(t*1.94)+.012*Math.sin(t*3.87)
+  for(const {node,p} of [fish,Line]){
+   node.rotation.z=angle
+   node.position.set(.689+Math.cos(angle)*(p.x-.689)-Math.sin(angle)*(p.y-1.71),
+    1.71+Math.sin(angle)*(p.x-.689)+Math.cos(angle)*(p.y-1.71),p.z)
+  }
+ }
+ if(Iris)Iris.node.scale.y=Iris.s.y*(1-.94*Math.exp(-(((t%5.7)-4.43)**2)*166))
+}
+function release(piece) {
+ piece.obj.traverse(m=>{
+  if(!m.isMesh)return
+  const u=m.userData
+  for(const v of new Set([m.geometry,m.material,u.net,u.edges,u.solid,u.colour]))v?.dispose()
+ })
+}
+export class Viewer {
+ constructor(el) {
+  this.world=el
+  this.canvas=el.querySelector('canvas')
   this.poster=el.querySelector('img')
+  this.tools=el.querySelector('.tools')
+  this.wireBtn=el.querySelector('#wireBtn')
+  this.motion=el.querySelector('#motionBtn')
+  this.status=el.querySelector('#status')
   this.scene=new T.Scene()
   this.camera=new T.OrthographicCamera(-1,1,1,-1,.1,20)
   this.camera.position.z=5
-  this.i=-1;this.time=0
-  this.wire=document.getElementById('wireBtn')
-  this.wire.onclick=()=>this.toggleWire()
+  this.cache=new Map()
+  this.i=-1
+  this.request=0
+  this.reduced=matchMedia('(prefers-reduced-motion:reduce)')
+  this.paused=this.reduced.matches
+  this.tab=true
+  this.updateMotion()
   this.connections()
+  this.raf=0
+  this.clock=0
+  this.dirty=true
+  this.tick=this.tick.bind(this)
+  new ResizeObserver(()=>this.resize()).observe(el)
+  document.addEventListener('visibilitychange',()=>this.refresh())
+  document.addEventListener('lz-enter',()=>this.refresh())
+  window.addEventListener('pageshow',()=>this.refresh())
  }
- get active(){return this.i!==-1}
- toggleWire(){
-  if(!this.displayed)return
-  this.wired=!this.wired
-  this.displayed.obj.traverse(m=>wireframe(m,this.wired))
-  this.wire.setAttribute('aria-pressed',String(this.wired))
-  this.change()
+ visible(yes){
+  this.tab=yes
+  if(yes)this.resize()
+  else this.activePointers.clear()
  }
- close(){
-  if(this.wired)this.toggleWire()
-  this.i=-1;this.displayed=null;this.scene.clear();this.area.classList.remove('ready','still')
-  this.poster.hidden=true;this.held=false
+ refresh(){
+  this.dirty=true
+  if(!this.raf&&this.tab&&!document.hidden)this.raf=requestAnimationFrame(this.tick)
  }
- posterOnly(){
-  if(this.i<0)return
-  this.poster.src=asset('img/'+exhibits[this.i].file+'-view.webp')
-  this.poster.hidden=false;this.canvas.hidden=true
-  this.area.classList.add('still','ready')
-  this.area.setAttribute('aria-label',exhibits[this.i].caption)
-  this.area.tabIndex=-1
- }
- async open(i){
-  this.close();this.i=i
-  this.poster.alt=exhibits[i].caption;this.canvas.hidden=false;this.reset(true)
-  this.area.tabIndex=0
-  this.area.setAttribute('aria-label','Inspect '+exhibits[i].caption+'. Drag or use the arrow keys to rotate. Use plus and minus to zoom, W for wireframe and zero to reset.')
-  try{
-   if(!window.WebGL2RenderingContext)return this.posterOnly()
-   if(!this.renderer)this.renderer=attachRenderer(this.canvas,()=>{if(this.active)this.open(this.i)},()=>this.posterOnly())
-   this.resize()
-   const piece=await fetchPiece(exhibits[i])
-   if(this.i!==i)return
-   this.displayed=piece
-   this.scene.add(piece.group)
-   this.stageLight ||=new LightStage()
-   if(piece.boat)piece.boat.position.copy(piece.origin)
-   this.stageLight.direct(this.renderer,this.scene,piece)
-   this.resize()
-   this.frame(0,true)
-   this.area.classList.add('ready')
-   this.change()
-  }catch(err){this.posterOnly()}
+ updateMotion(){
+  this.motion.setAttribute('aria-label',this.paused?'Play motion':'Pause motion')
+  this.motion.querySelector('use').setAttribute('href',this.paused?'#play':'#pause')
  }
  resize(){
-  if(!this.active||!this.renderer)return
-  const w=Math.max(1,this.area.clientWidth),h=Math.max(1,this.area.clientHeight)
-  sizeRenderer(this.renderer,w,h)
+  const w=this.world.clientWidth,h=this.world.clientHeight
+  if(w<1||h<1)return
   this.aspect=w/h
-  this.change()
+  if(this.renderer)sizeRenderer(this.renderer,w,h)
+  this.refresh()
  }
- reset(immediate=false){
-  if(this.i<0)return
-  this.yaw=exhibits[this.i].yaw;this.pitch=exhibits[this.i].pitch;this.zoom=1
-  if(immediate){this.rx=this.pitch;this.ry=this.yaw;this.rz=1}
-  this.time=0
-  this.interacted=false;this.change()
+ still(info){
+  this.world.classList.add('live')
+  this.world.setAttribute('aria-busy','false')
+  this.tools.hidden=true
+  this.canvas.hidden=true
+  this.poster.src=asset('img/'+info.file+'-view.webp')
+  this.poster.hidden=false
+  this.poster.alt=info.caption
+  this.world.dataset.model=info.file
+  this.status.textContent='Still view of '+info.caption
  }
- modify(deltaX=0,deltaY=0,zoom=1){
-  this.yaw+=deltaX;this.pitch=clamp(this.pitch+deltaY,-.57,1.19);this.zoom=clamp(this.zoom*zoom,.72,1.68);this.interacted=true
-  this.change()
+ async show(i,force=false){
+  if(!force&&i===this.i&&this.poster.hidden)return
+  const info=exhibits[i], ticket=++this.request, previous=this.i
+  this.i=i
+  this.world.classList.remove('live')
+  this.world.setAttribute('aria-busy','true')
+  this.status.textContent='Loading '+info.title
+  this.canvas.setAttribute('aria-label',info.caption)
+  this.activePointers.clear()
+  this.tools.hidden=true
+  this.wireBtn.setAttribute('aria-pressed','false')
+  this.wired=false
+  this.reset(true)
+  this.switching=true
+  const delay=previous>=0&&!this.reduced.matches&&this.tab?220:0
+  const wait=new Promise(resolve=>setTimeout(resolve,delay))
+  if(!window.WebGL2RenderingContext)return this.still(info)
+  try{
+   if(!this.renderer){
+    this.renderer=attachRenderer(this.canvas,()=>this.show(this.i,true),()=>{
+     ++this.request
+     this.still(exhibits[this.i])
+    })
+    this.light=new LightStage()
+   }
+   let load=this.cache.get(i)
+   if(!load){
+    load=sceneFile(info.file).then(obj=>exhibit(obj,info))
+    this.cache.set(i,load)
+   }
+   const [piece]=await Promise.all([load,wait])
+   if(ticket!==this.request)return
+   this.cache.delete(i)
+   this.cache.set(i,load)
+   while(this.cache.size>3){
+    const [key,value]=this.cache.entries().next().value
+    value.then(release,()=>{})
+    this.cache.delete(key)
+   }
+   this.scene.clear()
+   this.scene.add(piece.group)
+   this.piece=piece
+   animateJoints(piece,0)
+   piece.obj.traverse(m=>wireframe(m,false))
+   this.light.direct(this.renderer,this.scene,piece)
+   this.canvas.hidden=false
+   this.poster.hidden=true
+   this.tools.hidden=false
+   this.resize()
+   this.clock=0
+   this.switching=false
+   this.swivel=this.reduced.matches||previous===-1?0:(previous>i?-.2:.2)
+   if(this.aspect)this.draw(0)
+   this.status.textContent=info.caption
+   this.world.dataset.model=info.file
+   this.world.setAttribute('aria-busy','false')
+   this.world.classList.add('live')
+   this.refresh()
+  }catch(err){
+   this.cache.delete(i)
+   if(ticket===this.request){console.warn('Using local model preview.',err);this.still(info)}
+  }
+ }
+ reset(snap=false){
+  const info=exhibits[this.i]
+  if(!info)return
+  this.pitch=info.pitch;this.yaw=info.yaw;this.zoom=1
+  this.free=false
+  this.offsetX=this.offsetY=0
+  if(snap||this.reduced.matches){this.rx=this.pitch;this.ry=this.yaw;this.rz=1}
+  else this.ry=this.yaw+Math.atan2(Math.sin(this.ry-this.yaw),Math.cos(this.ry-this.yaw))
+  this.refresh()
+ }
+ adjust(x=0,y=0,k=1){
+  this.free=true
+  this.yaw+=x;this.pitch=clamp(this.pitch+y,-.61,1.21);this.zoom=clamp(this.zoom*k,.65,2.65)
+  this.refresh()
+ }
+ wire(){
+  if(!this.piece||this.switching)return
+  this.wired=!this.wired
+  this.wireBtn.setAttribute('aria-pressed',String(this.wired))
+  this.piece.obj.traverse(m=>wireframe(m,this.wired))
+  this.refresh()
  }
  connections(){
-  const el=this.area
-  const touch=new Map()
-  let last=0
-  const separation=()=>{const [a,b]=[...touch.values()];return a&&b? Math.hypot(a.x-b.x,a.y-b.y):0}
-  el.addEventListener('pointerdown',e=>{
-   if(e.target.closest('button')||!this.active||e.button!==0||this.poster.hidden===false)return
-   el.setPointerCapture(e.pointerId)
-   touch.set(e.pointerId,{x:e.clientX,y:e.clientY});last=separation()
-   this.held=true;this.interacted=true
+  const canvas=this.canvas,pt=this.activePointers=new Map()
+  this.wireBtn.onclick=()=>this.wire()
+  this.world.querySelector('#resetBtn').onclick=()=>this.reset()
+  this.motion.onclick=()=>{this.paused=!this.paused;this.updateMotion();this.refresh()}
+  this.reduced.addEventListener('change',()=>{this.paused=this.reduced.matches;this.updateMotion();this.refresh()})
+  let last=0,tap=null
+  const span=()=>{const [a,b]=pt.values();return b?Math.hypot(a.x-b.x,a.y-b.y):0}
+  canvas.addEventListener('pointerdown',e=>{
+   if(e.button!==0||this.switching)return
+   canvas.setPointerCapture(e.pointerId)
+   pt.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,at:performance.now(),multi:false})
+   if(pt.size>1)for(const p of pt.values())p.multi=true
+   last=span()
   })
-  el.addEventListener('pointermove',e=>{
-   let prev=touch.get(e.pointerId);if(!prev||!this.active)return
-   touch.set(e.pointerId,{x:e.clientX,y:e.clientY})
-   if(touch.size>1){
-    const length=separation()
-    if(last>0&&length>0)this.modify(0,0,length/last)
-    last=length;return
-   }
-   this.modify((e.clientX-prev.x)*5.85/el.clientWidth,(e.clientY-prev.y)*3.46/el.clientHeight)
+  canvas.addEventListener('pointermove',e=>{
+   const p=pt.get(e.pointerId)
+   if(!p)return
+   const dx=e.clientX-p.x,dy=e.clientY-p.y
+   p.x=e.clientX;p.y=e.clientY
+   if(pt.size>1){
+    const length=span()
+    if(length>0&&last>0)this.adjust(0,0,length/last)
+    last=length
+   }else this.adjust(5.35*dx/canvas.clientWidth,2.84*dy/canvas.clientHeight)
   })
-  for(const evt of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(evt,e=>{
-   touch.delete(e.pointerId);this.held=touch.size>0
+  for(const key of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(key,e=>{
+   const p=pt.get(e.pointerId)
+   if(!p)return
+   pt.delete(e.pointerId)
+   last=span()
+   const now=performance.now()
+   if(key==='pointerup'&&e.pointerType==='touch'&&!p.multi&&now-p.at<300&&Math.hypot(p.x-p.startX,p.y-p.startY)<9){
+    if(tap&&now-tap.at<380&&Math.hypot(p.x-tap.x,p.y-tap.y)<28){tap=null;this.reset()}
+    else tap={x:p.x,y:p.y,at:now}
+   }else tap=null
   })
-  el.addEventListener('wheel',e=>{if(!this.active||e.ctrlKey)return;e.preventDefault();this.modify(0,0,Math.exp(-.0011*e.deltaY))},{passive:false})
-  el.addEventListener('keydown',e=>{
-   if(e.target!==el)return
-   const action={ArrowUp:[0,-.16],ArrowDown:[0,.16],ArrowLeft:[-.33],ArrowRight:[.33],'+':[0,0,1.12],'=':[0,0,1.12],'-':[0,0,.88]}[e.key]
-   if(action){e.preventDefault();e.stopPropagation();this.modify(...action)}
+  canvas.addEventListener('dblclick',()=>this.reset())
+  canvas.addEventListener('wheel',e=>{
+   if(e.ctrlKey||this.switching)return
+   e.preventDefault()
+   this.adjust(0,0,Math.exp(-.00113*e.deltaY*(e.deltaMode===1?17:1)))
+  },{passive:false})
+  canvas.addEventListener('keydown',e=>{
+   const act={ArrowUp:[0,-.16],ArrowDown:[0,.16],ArrowLeft:[-.33],ArrowRight:[.33],'+':[0,0,1.12],'=':[0,0,1.12],'-':[0,0,.88]}[e.key]
+   if(act){e.preventDefault();this.adjust(...act)}
    if(e.key==='0')this.reset()
-   if(e.key.toLowerCase()==='w')this.toggleWire()
+   if(e.key.toLowerCase()==='w')this.wire()
   })
-  document.querySelector('#plusBtn').onclick=()=>this.modify(0,0,1.15)
-  document.querySelector('#minusBtn').onclick=()=>this.modify(0,0,1/1.15)
-  document.querySelector('#resetBtn').onclick=()=>this.reset()
+  document.addEventListener('pointermove',e=>{
+   if(this.free||this.paused||e.pointerType!=='mouse'||!this.tab||pt.size)return
+   this.offsetX=(e.clientX/innerWidth-.5)*.117
+   this.offsetY=(e.clientY/innerHeight-.5)*.061
+   this.refresh()
+  },{passive:true})
  }
- frame(dt,quiet){
-  if(!this.displayed||!this.active||!this.renderer||!this.poster.hidden)return
-  if(!quiet)this.time+=dt
-  const {group,dim,root,time,boat,origin}=this.displayed
-  if(boat)boat.position.set(origin.x+.128*Math.sin(this.time*.414),origin.y+.0054*Math.sin(this.time*2.154),origin.z)
-  let dx=this.pitch,dy=this.yaw
-  if(!this.interacted&&!quiet)dy+=Math.sin(this.time*.45)*.087
-  this.rx=quiet?dx:smooth(this.rx,dx,dt,this.held?29:13)
-  this.ry=quiet?dy:smooth(this.ry,dy,dt,this.held?29:13)
-  this.rz=quiet?this.zoom:smooth(this.rz,this.zoom,dt,12)
-  this.stageLight.tilt(this.rx)
-  group.rotation.set(this.rx,this.ry,0,'XYZ');group.updateMatrixWorld(true)
+ tick(now){
+  this.raf=0
+  if(!this.tab||document.hidden||this.switching||!this.piece||!this.poster.hidden||!this.aspect)return
+  if(document.body.classList.contains('presenting'))return
+  const elapsed=now-(this.lastFrame||0)
+  if(this.dirty||elapsed>=31){
+   this.lastFrame=now
+   this.dirty=false
+   this.draw(Math.min(.065,elapsed/1000))
+  }
+  if(this.dirty||!this.paused)this.raf=requestAnimationFrame(this.tick)
+ }
+ draw(dt){
+  const {group,root,time,size,center}=this.piece
+  if(!this.paused)this.clock+=dt
+  time.value=this.clock
+  animateJoints(this.piece,this.clock)
+  const track=!this.free&&!this.paused
+  const tx=this.pitch+(track?this.offsetY:0)
+  const ty=this.yaw+(track?this.offsetX+.026*Math.sin(this.clock*.61):0)
+  const damp=this.reduced.matches||dt===0?1:1-Math.exp(-dt*(this.activePointers.size?38:14))
+  this.rx+=(tx-this.rx)*damp;this.ry+=(ty-this.ry)*damp;this.rz+=(this.zoom-this.rz)*damp
+  this.swivel*=Math.exp(-dt*9)
+  if(Math.abs(this.rx-tx)+Math.abs(this.ry-ty)+Math.abs(this.rz-this.zoom)+Math.abs(this.swivel)>.0005)this.dirty=true
+  this.light.tilt(this.rx)
+  group.rotation.set(this.rx,this.ry+this.swivel,0,'XYZ')
+  group.updateMatrixWorld(true)
   root.value.copy(group.matrixWorld).invert()
-  time.value=this.time
-  const height=Math.max(dim.y+dim.z*.16,(dim.x+.15*dim.z)/this.aspect)
-  const half=height*.638/this.rz
   const cam=this.camera
+  const half=Math.max(size.y/.907,size.x/(.914*this.aspect))*.5/this.rz
   cam.left=-half*this.aspect;cam.right=half*this.aspect
-  cam.bottom=-half*1.065;cam.top=half*.935;cam.updateProjectionMatrix()
+  cam.position.x=center.x
+  cam.position.y=center.y-.018*half
+  cam.bottom=-half;cam.top=half;cam.updateProjectionMatrix()
   this.renderer.render(this.scene,cam)
  }
 }
+

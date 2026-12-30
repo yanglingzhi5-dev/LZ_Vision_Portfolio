@@ -2,9 +2,7 @@
 import {readFile,readdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {join} from 'node:path'
-const rooms=['courtyard','studio']
-const objects=['cinema','fisher','folio','guesthouse','storyboard','valley']
-const names=[...rooms,...objects]
+const names=['cinema','fisher','folio','guesthouse','storyboard','valley']
 const dir='static/models'
 const paths=names.map(x=>x+'.glb').sort()
 assert.deepEqual((await readdir(dir)).sort(),paths)
@@ -32,10 +30,10 @@ for(const path of paths){
   models.push({path,meshes:doc.meshes.length,triangles,bytes:b.length})
 }
 console.table(models)
-const previews=[...rooms.map(r=>r+'-render.webp'),...objects.map(o=>o+'-view.webp')].sort()
+const previews=names.map(o=>o+'-view.webp').sort()
 assert.deepEqual((await readdir('static/img')).sort(),previews)
 for(const file of previews){
   const b=await readFile(join('static/img',file))
   assert.equal(b.toString('ascii',8,12),'WEBP')
 }
-console.log('All eight Blender exports have local geometry and vertex colours. No texture or image dependencies.')
+console.log('All six Blender exports have local geometry and vertex colours. No texture or image dependencies.')

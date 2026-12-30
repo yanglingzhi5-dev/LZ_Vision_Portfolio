@@ -2,151 +2,93 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#201711">
-  <title>Lingzhiyang’s Portfolio — LZ Vision</title>
-  <meta name="description" content="Explore Lingzhiyang’s portfolio of game design, 3D art and animation in an interactive courtyard.">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#e8f1e6">
+  <title>Lingzhi Yang’s Portfolio — LZ Vision</title>
+  <meta name="description" content="Lingzhi Yang, Game Designer &amp; Interactive Artist in Vancouver. Explore six interactive 3D miniatures from Peach Blossom Spring.">
   <link rel="canonical" href="https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LZ Vision">
-  <meta property="og:title" content="Lingzhiyang’s Portfolio — LZ Vision">
-  <meta property="og:description" content="Discover game design, 3D art and animation by Lingzhi Yang through six objects in a 3D courtyard.">
+  <meta property="og:title" content="Lingzhi Yang’s Portfolio">
+  <meta property="og:description" content="Game Designer &amp; Interactive Artist · Vancouver, Canada">
   <meta property="og:url" content="https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/">
-  <meta property="og:image" content="https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/static/social.jpg?mesh=5">
+  <meta property="og:image" content="https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/static/social.jpg?celadon=1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="An open sketchbook, miniature valley and wooden fisherman in a courtyard under flowering peach trees.">
+  <meta property="og:image:alt" content="A model of Peach Blossom Spring in a celadon bowl">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./static/blossom.svg" type="image/svg+xml">
-  <link rel="preload" href="./static/type/cormorant-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?mesh=5">
-  <script src="./static/intro.js?mesh=5" fetchpriority="high" defer></script>
-  <script src="./static/vision.js?mesh=5" defer></script>
+  <link rel="preload" href="./static/type/cormorant-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./static/type/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css?celadon=1">
+  <script src="./static/intro.js?celadon=1" fetchpriority="high" defer></script>
+  <script src="./static/vision.js?celadon=1" defer></script>
 </head>
-<body data-view="home" class="arriving">
-<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
-  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
-  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h20m-8-8 8 8-8 8"/></symbol>
-  <symbol id="flower" viewBox="0 0 32 32"><path id="fl" d="M16 16C11 12 8 4 13 3Q15 3 16 5Q17 3 19 3C24 4 21 12 16 16Z"/><use href="#fl" transform="rotate(72 16 16)"/><use href="#fl" transform="rotate(144 16 16)"/><use href="#fl" transform="rotate(216 16 16)"/><use href="#fl" transform="rotate(288 16 16)"/><circle cx="16" cy="16" r="1.8"/></symbol>
-  <symbol id="expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></symbol>
-  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="2.2"/></symbol>
-  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l12-8Z"/></symbol>
-  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
-  <symbol id="cube" viewBox="0 0 24 24"><path d="M2 7 12 1.5 22 7v10l-10 5.5L2 17V7l10 5.5L22 7m-10 5.5v10"/></symbol>
-  <symbol id="film" viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="16" rx="1.4"/><path d="M5.5 4v16m13-16v16M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3"/></symbol>
-  <symbol id="pen" viewBox="0 0 24 24"><path d="m3 21 4-13 10-5 4 4-5 10ZM3 21l7-7"/><circle cx="12" cy="12" r="2"/></symbol>
-  <symbol id="tools" viewBox="0 0 24 24"><path d="M9 2C3 2 6 9 4 11l-2 1 2 1c2 2-1 9 5 9m6-20c6 0 3 7 5 9l2 1-2 1c-2 2 1 9-5 9"/></symbol>
-  <symbol id="code" viewBox="0 0 24 24"><path d="M7 7 2 12l5 5m10-10 5 5-5 5M15 3 9 21"/></symbol>
-  <symbol id="web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20M4 6.5c4 2 12 2 16 0M4 17.5c4-2 12-2 16 0"/></symbol>
-  <symbol id="mesh" viewBox="0 0 24 24"><path d="M2 7 12 1.5 22 7v10l-10 5.5L2 17V7l10 5.5L22 7m-10 5.5v10M2 7l10 15.5L22 7 2 7"/></symbol>
-  <symbol id="turn" viewBox="0 0 24 24"><path d="M17 7c3 1 5 2 5 5 0 3-5 5-10 5S2 15 2 12c0-2 2-4 5-5m-1-2 3 2-2 3"/><path d="M12 2v20" stroke-dasharray="2 3"/></symbol>
-  <symbol id="reset" viewBox="0 0 24 24"><path d="M7 8H2V3m0 5a10 10 0 1 1 1 10"/></symbol>
-  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
-  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
-</defs></svg>
-
+<body class="arriving">
+<svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 28 20"><path d="M1 10h24M17 2l8 8-8 8"/></symbol>
+  <symbol id="corner" viewBox="0 0 24 24"><path d="M24 1H9v15H1V7h16v16H7V1h5M1 24V12"/></symbol>
+  <symbol id="mesh" viewBox="0 0 24 24"><path d="M12 1.6 22 7.1v10L12 22.5 2 17.1v-10zM2 7.1l10 5.3 10-5.3m-10 5.3v10M2 17.1l10-4.7 10 4.7M12 12.4V1.6"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 1 6M4 4v6h6"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="2.6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8z" fill="currentColor"/></symbol>
+</svg>
 <dialog id="opening" aria-label="LZ Vision opening film">
   <video id="ident" muted playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"></video>
   <span class="waiting-brand" aria-hidden="true">LZ VISION</span>
   <div class="intro-controls">
+    <button id="introAudio" type="button" aria-pressed="false" aria-label="Original sound"><span>Sound off</span></button>
     <button id="skipIntro" type="button" autofocus><span>Skip intro</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-    <div id="introProgress" aria-live="polite"><span>Loading portfolio</span><i></i></div>
-    <button id="introAudio" type="button" aria-pressed="false" aria-label="Original sound">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="M16 10l5 5m-5 0l5-5"/><path class="on" d="M16 9q2.6 3 0 6M19 6q5 6 0 12"/></svg>
-      <span>Sound off</span>
-    </button>
   </div>
 </dialog>
-<div id="stage" aria-hidden="true">
-  <div id="backdrop"></div>
-  <div id="loading" hidden><svg><use href="#flower"/></svg><span>Opening the courtyard</span><i></i></div>
-  <canvas id="world"></canvas>
-</div>
-<div class="scrim"></div>
-<header id="header">
-  <a class="brand" aria-label="LZ Vision — Back to courtyard" href="#home"><span>LZ VISION</span><small>Lingzhi Yang</small></a>
-  <nav aria-label="Main">
-    <a id="navWork" href="#work">Work Index</a>
-    <a id="navAbout" href="#about">About</a>
-    <a class="profile" href="https://github.com/yanglingzhi5-dev" target="_blank" rel="noopener noreferrer">GitHub <svg><use href="#out"/></svg></a>
-  </nav>
-</header>
-
-<main>
-  <section id="home" class="page" aria-labelledby="mainTitle">
-    <div class="hero">
-      <p class="greeting">Hi, I’m Lingzhi Yang<span></span>Independent Game Developer</p>
-      <h1 id="mainTitle" tabindex="-1">Lingzhiyang’s<br>Portfolio<span class="seal" aria-hidden="true"><svg><use href="#flower"/></svg></span></h1>
-      <p class="tagline">Game design, 3D art &amp; animation.</p>
-    </div>
-    <nav id="hotspots" aria-label="Explore the six exhibits"></nav>
-    <div class="courtyard-tip"><i></i> Select an exhibit to explore <i></i></div>
-    <div class="mobile-rail">
-      <div class="mobile-caption">Swipe to explore the courtyard</div>
-      <button type="button" id="railPrev" aria-label="Previous exhibit"><svg class="flip"><use href="#arrow"/></svg></button>
-      <a id="railFocus" href="#work"><span></span><b></b><svg><use href="#out"/></svg></a>
-      <button type="button" id="railNext" aria-label="Next exhibit"><svg><use href="#arrow"/></svg></button>
-    </div>
-  </section>
-  <section id="index" class="page" aria-labelledby="indexTitle" hidden>
-    <div class="index-wrap">
-      <div class="kicker">Peach Blossom Spring</div>
-      <h1 id="indexTitle" tabindex="-1">Work Index</h1>
-      <nav id="entries" aria-label="Portfolio sections"></nav>
-    </div>
-  </section>
-  <section id="about" class="page" aria-labelledby="aboutTitle" hidden>
-    <div class="bio">
-      <div class="kicker">Hi, everyone!</div>
-      <h1 id="aboutTitle" tabindex="-1">I’m Lingzhi Yang.</h1>
-      <p class="role">I founded LZ Vision, an independent studio.</p>
-      <p class="statement">I start with a story and build a world<br> you can step into.</p>
-      <dl id="skills">
-        <div><dt><svg><use href="#cube"/></svg>3D Modeling</dt><dd>Blender · Maya · Rhino · Onshape</dd></div>
-        <div><dt><svg><use href="#film"/></svg>Post-Production</dt><dd>DaVinci Resolve · Premiere Pro · After Effects</dd></div>
-        <div><dt><svg><use href="#pen"/></svg>Visual Design</dt><dd>Photoshop · Figma</dd></div>
-        <div><dt><svg><use href="#tools"/></svg>Development</dt><dd>Unity · GitHub</dd></div>
-        <div><dt><svg><use href="#code"/></svg>Languages</dt><dd>Java · Python · C#</dd></div>
-        <div><dt><svg><use href="#web"/></svg>Web</dt><dd>HTML · CSS · JavaScript</dd></div>
-      </dl>
-      <a class="gold-button" href="https://github.com/yanglingzhi5-dev" rel="noopener noreferrer" target="_blank">View GitHub profile <svg><use href="#out"/></svg></a>
-    </div>
-  </section>
-  <section id="exhibit" class="page" aria-labelledby="exhibitTitle" hidden>
-    <div class="case-heading">
-      <a class="kicker" href="#work">Work Index</a>
-      <p class="edition"><span id="chapter"></span> <i></i> 06</p>
-      <h1 id="exhibitTitle" tabindex="-1"></h1>
-      <p class="object-name" id="piece"></p>
-      <div id="cases"></div>
-    </div>
-    <div class="viewer" id="viewer" role="group" tabindex="0" aria-label="Inspect the 3D object. Drag to rotate, use the arrow keys or press plus and minus to zoom.">
-      <div id="shade"></div>
-      <img id="modelFallback" alt="" hidden>
-      <canvas id="objectCanvas" aria-hidden="true"></canvas>
-      <div id="spinner" aria-hidden="true"><svg><use href="#flower"/></svg></div>
-      <div class="viewer-tools">
-        <button type="button" id="wireBtn" aria-label="Wireframe" aria-pressed="false" title="Wireframe (W)"><svg><use href="#mesh"/></svg></button>
-        <button type="button" id="minusBtn" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
-        <button type="button" id="resetBtn" aria-label="Reset model view"><svg><use href="#reset"/></svg></button>
-        <button type="button" id="plusBtn" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
-      </div>
-      <p class="drag-tip"><svg><use href="#turn"/></svg> Drag to rotate</p>
-    </div>
-    <nav class="case-nav" aria-label="Other exhibits">
-      <a id="prev" href="#work"><svg class="flip"><use href="#arrow"/></svg><span>Previous</span></a>
-      <span></span>
-      <a id="next" href="#work"><span>Next</span><svg><use href="#arrow"/></svg></a>
+<div class="page">
+  <header>
+    <a class="brand" href="#home" aria-label="LZ Vision home">LZ VISION</a>
+    <nav aria-label="Main">
+      <a href="#home" aria-current="page">Home</a>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+      <i aria-hidden="true"></i>
     </nav>
-  </section>
-</main>
-<a id="back" href="#home" hidden><svg class="flip"><use href="#arrow"/></svg><span>Back to courtyard</span></a>
-<div id="lookTip" role="status"><svg><use href="#turn"/></svg>Drag to look around <i></i> Zoom with scroll or pinch</div>
-<div class="stage-tools">
-  <button id="motion" class="round" type="button" aria-label="Pause motion" title="Pause motion"><svg><use href="#pause"/></svg></button>
-  <button id="expandBtn" class="round" type="button" aria-label="View scene without labels" title="View scene without labels"><svg><use href="#expand"/></svg></button>
+  </header>
+  <main id="home">
+    <div class="profile">
+      <h1 tabindex="-1">Lingzhi Yang’s <em>Portfolio</em></h1>
+      <p>Game Designer &amp; Interactive Artist</p>
+      <p>Based in Vancouver, Canada · Founder of LZ Vision</p>
+    </div>
+    <div class="categories" role="group" aria-label="Select a discipline to preview"></div>
+    <section class="viewer" aria-label="3D exhibit">
+      <div id="world" aria-busy="true">
+        <div id="stage">
+          <canvas tabindex="0" aria-label="Interactive model" aria-describedby="gestures" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight W 0"></canvas>
+          <img id="poster" alt="" hidden>
+        </div>
+        <p id="gestures" class="sr">Drag or use arrow keys to rotate. Scroll, pinch or use plus and minus to zoom. W toggles wireframe. Double-tap or press 0 to reset.</p>
+        <div class="tools" role="group" aria-label="Model controls" hidden>
+          <button id="wireBtn" aria-label="Wireframe" aria-pressed="false"><svg aria-hidden="true"><use href="#mesh"/></svg></button>
+          <button id="resetBtn" aria-label="Reset view"><svg aria-hidden="true"><use href="#reset"/></svg></button>
+          <button id="motionBtn" aria-label="Pause motion"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+        </div>
+        <div class="loading" aria-hidden="true"><i></i></div>
+        <span id="status" class="sr" role="status"></span>
+      </div>
+      <a id="visit" href="#work/game-design">
+        <svg class="ornament" aria-hidden="true"><use href="#corner"/></svg>
+        <svg class="ornament" aria-hidden="true"><use href="#corner"/></svg>
+        <svg class="ornament" aria-hidden="true"><use href="#corner"/></svg>
+        <svg class="ornament" aria-hidden="true"><use href="#corner"/></svg>
+        <span>View Game Design</span><svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    </section>
+  </main>
+  <main id="detail" hidden>
+    <h1 tabindex="-1"></h1>
+    <div id="content"></div>
+    <a href="#home" class="return"><svg aria-hidden="true"><use href="#arrow"/></svg>Back to home</a>
+  </main>
+  <noscript>Please enable JavaScript to explore the interactive models.</noscript>
 </div>
-<p id="readout" class="visually-hidden" aria-live="polite"></p>
-<noscript><div class="noscript">Lingzhiyang’s Portfolio. Enable JavaScript to explore the courtyard.</div></noscript>
 </body>
 </html>

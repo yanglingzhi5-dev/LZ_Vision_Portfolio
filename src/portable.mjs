@@ -30,9 +30,9 @@ const notices=await Promise.all(['Three-LICENSE.txt','Meshoptimizer-LICENSE.txt'
 const page=(await readFile('index.html','utf8'))
   .replace('./static/blossom.svg',()=>inline('blossom.svg'))
   .replace(/<link rel="preload"[^>]*>/g,'')
-  .replace('<link rel="stylesheet" href="./style.css?mesh=5">',()=>'<style>'+css+'</style>')
-  .replace('<script src="./static/intro.js?mesh=5" fetchpriority="high" defer></script>','')
-  .replace('<script src="./static/vision.js?mesh=5" defer></script>','')
+  .replace('<link rel="stylesheet" href="./style.css?celadon=1">',()=>'<style>'+css+'</style>')
+  .replace('<script src="./static/intro.js?celadon=1" fetchpriority="high" defer></script>','')
+  .replace('<script src="./static/vision.js?celadon=1" defer></script>','')
   .replace('</body>',()=>'<script>window.LZ_OFFLINE='+JSON.stringify(files)+'</script>\n<script>'+intro+'</script>\n<script>'+
      js.replace(/<\/script/gi,'<\\/script')+'</script>\n<!--\n'+notices.join('\n').replaceAll('--','- -')+'-->\n</body>')
 if(!page.includes('window.LZ_OFFLINE=')||page.includes('src="./static/'))throw Error('Template has changed')

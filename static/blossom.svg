@@ -1,7 +1,7 @@
 <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
- <rect width="64" height="64" rx="15" fill="#2e211b"/>
- <g fill="#f0d5a2" stroke="#2e211b" stroke-width="1.4">
+ <rect width="64" height="64" rx="15" fill="#163721"/>
+ <g fill="#f9f5d9" stroke="#163721" stroke-width="1.4">
   <path id="p" d="M32 33C22 27 16 12 27 8Q30 7 32 12Q34 7 37 8C48 12 42 27 32 33Z"/>
   <use href="#p" transform="rotate(72 32 33)"/><use href="#p" transform="rotate(144 32 33)"/><use href="#p" transform="rotate(216 32 33)"/><use href="#p" transform="rotate(288 32 33)"/>
-  <circle cx="32" cy="33" r="5" fill="#c66443"/>
+  <circle cx="32" cy="33" r="5" fill="#819b69"/>
  </g></svg>

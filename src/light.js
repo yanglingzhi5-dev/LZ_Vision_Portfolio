@@ -16,18 +16,21 @@ export class LightStage {
    floorMap:{value:this.maps[1].depthTexture},
    depthExtent:{value:0},scale:{value:0}
   },vertexShader:`
-    varying vec2 tex;
+    varying vec2 tex,screen;
     void main(){
      tex=vec2(uv.x,1.-uv.y);
      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+     screen=gl_Position.xy/gl_Position.w;
     }
    `,
    fragmentShader:`
-    varying vec2 tex;
+    varying vec2 tex,screen;
     uniform sampler2D floorMap;uniform float depthExtent,scale;
     void main(){
      vec2 delta=tex-.5;
      float edge=clamp(9.*(.48-max(abs(delta.x),abs(delta.y))),0.,1.);
+     vec2 feather=1.-smoothstep(vec2(.72,.82),vec2(.995),abs(screen));
+     edge*=feather.x*feather.y*smoothstep(.015,.11,scale);
      if(edge<.002) discard;
      float vis=0.;
      for(int i=0;i<21;i++){
@@ -37,8 +40,8 @@ export class LightStage {
       float dist=texture2D(floorMap,uv).r*depthExtent;
       vis+=exp(-dist*11.);
      }
-     float ambient=.42*exp(-16.*dot(delta,delta));
-     float ao=.82*vis/21.;
+     float ambient=.375*exp(-20.*dot(delta,delta));
+     float ao=.76*vis/21.;
      gl_FragColor=vec4(.029,.013,.006,edge*min(.97,ao+ambient));
     }
    `})
