@@ -8,7 +8,7 @@ Select a discipline to change the model. The framed button opens the correspondi
 
 ## Explore
 
-Drag to rotate and use the mouse wheel or pinch to zoom. The cube toggles wireframe. The circular arrow, double-click or double-tap restores the starting view. The last control pauses or resumes motion.
+Drag to rotate and use the mouse wheel or pinch to zoom. The cube toggles wireframe. The circular arrow, double-click or double-tap restores the starting view. The playback control pauses or resumes motion. Select the four corners or zoom in to use the full window. The controls and the project button float over the scene. In the enlarged view, use two fingers, Shift-drag or the pan control to move the model. Close with × or Escape.
 
 With the model focused, press the arrow keys to turn it, + or − to zoom, W for wireframe and 0 to reset. With a category focused, use Up and Down to change the selection or Home and End to jump to either end of the list.
 
@@ -21,7 +21,7 @@ Run `npm ci`, `npm run build` and `npm start` with Node.js 20 or newer. Open [th
 - `src/content.js` defines the six models, camera angles, labels and URL slugs.
 - `src/main.js` manages selection and routes. The empty content area has a `data-section` attribute for each future page.
 - `src/intro.js` controls the original LZ Vision film. Its small-screen version retains the full frame.
-- `src/space.js` and `src/light.js` draw the Blender models with Three.js, vertex colours, procedural shading and contact shadows. Only the selected model loads on entry. The viewer caches up to three models and suspends animation off the home page and in hidden tabs.
+- `src/space.js` and `src/light.js` draw the Blender models with Three.js, vertex colours, procedural shading and contact shadows. Only the selected model loads on entry. The miniature valley has continuous banks, a single pool, a turned celadon bowl and curved, tiled roofs. The viewer caches up to three models and suspends animation off the home page and in hidden tabs.
 - `static/img/` contains stills captured from the 3D viewer for devices without WebGL 2. `node src/audit.mjs` checks all six GLB exports and their matching previews.
 
 ## Third-party notices

@@ -213,3 +213,32 @@ h1 em{display:block;font-style:italic;letter-spacing:-.042em}
  *,*::before,*::after{animation:none!important;transition:none!important}
 }
 
+
+/* The layout slot remains in the grid when the camera moves into the viewport. */
+#stage.unbound{position:fixed;inset:0;transform:none}
+#stage.unbound canvas:focus-visible{outline-offset:-3px}
+#stage.panning canvas{cursor:move}
+.categories{position:relative;z-index:2}
+#visit{z-index:3;transition:color .2s,transform .25s var(--ease),translate .32s var(--ease)}
+header,.categories,.profile{transition:opacity .2s,visibility .2s}
+body.inspecting{overflow:hidden;overscroll-behavior:none}
+.inspecting :is(header,.profile,.categories){visibility:hidden;pointer-events:none;opacity:0;transition-duration:.12s}
+.inspecting #visit{translate:var(--visit-x) calc(var(--visit-y) - max(3vh,14px,env(safe-area-inset-bottom)));filter:drop-shadow(0 2px 5px #20332020)}
+.inspecting .tools{
+ position:fixed;left:auto;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));bottom:auto;
+ flex-direction:row;gap:1px;padding:3px;z-index:4;border:1px solid #23422845;border-radius:32px;
+ box-shadow:0 3px 14px #22311b1c;background:#fffbedfa
+}
+.inspecting .tools button{width:clamp(38px,3vw,49px);font-size:16px}
+.inspecting .tools button::before{bottom:auto;top:calc(100% + 10px)}
+.inspecting .tools #expandBtn{color:var(--paper,#fffbed);background:var(--forest)}
+@media (max-width:600px) and (orientation:portrait){
+ .inspecting .tools{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+ .inspecting .tools button{width:41px}
+}
+@media (max-height:500px) and (orientation:landscape){
+ .inspecting .tools{flex-direction:column}
+ .inspecting .tools button{width:34px;font-size:14px}
+ .inspecting .tools button::before{top:10%;right:calc(100% + 8px)}
+}
+@media (prefers-reduced-motion:reduce){#visit,header,.categories,.profile{transition:none!important}}

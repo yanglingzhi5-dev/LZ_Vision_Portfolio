@@ -12,7 +12,7 @@
   <meta property="og:title" content="Lingzhi Yang’s Portfolio">
   <meta property="og:description" content="Game Designer &amp; Interactive Artist · Vancouver, Canada">
   <meta property="og:url" content="https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/">
-  <meta property="og:image" content="https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/static/social.jpg?celadon=2">
+  <meta property="og:image" content="https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/static/social.jpg?celadon=3">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A model of Peach Blossom Spring in a celadon bowl">
@@ -20,15 +20,18 @@
   <link rel="icon" href="./static/blossom.svg" type="image/svg+xml">
   <link rel="preload" href="./static/type/cormorant-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./static/type/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?celadon=1">
+  <link rel="stylesheet" href="./style.css?celadon=3">
   <script src="./static/intro.js?celadon=1" fetchpriority="high" defer></script>
-  <script src="./static/vision.js?celadon=2" defer></script>
+  <script src="./static/vision.js?celadon=3" defer></script>
 </head>
 <body class="arriving">
 <svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="arrow" viewBox="0 0 28 20"><path d="M1 10h24M17 2l8 8-8 8"/></symbol>
   <symbol id="corner" viewBox="0 0 24 24"><path d="M24 1H9v15H1V7h16v16H7V1h5M1 24V12"/></symbol>
   <symbol id="mesh" viewBox="0 0 24 24"><path d="M12 1.6 22 7.1v10L12 22.5 2 17.1v-10zM2 7.1l10 5.3 10-5.3m-10 5.3v10M2 17.1l10-4.7 10 4.7M12 12.4V1.6"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="pan" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></symbol>
   <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 1 6M4 4v6h6"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="2.6"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8z" fill="currentColor"/></symbol>
@@ -62,14 +65,16 @@
     <section class="viewer" aria-label="3D exhibit">
       <div id="world" aria-busy="true">
         <div id="stage">
-          <canvas tabindex="0" aria-label="Interactive model" aria-describedby="gestures" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight W 0"></canvas>
+          <canvas tabindex="0" aria-label="Interactive model" aria-describedby="gestures" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight W 0 Escape"></canvas>
           <img id="poster" alt="" hidden>
         </div>
-        <p id="gestures" class="sr">Drag or use arrow keys to rotate. Scroll, pinch or use plus and minus to zoom. W toggles wireframe. Double-tap or press 0 to reset.</p>
+        <p id="gestures" class="sr">Drag or use arrow keys to rotate. Scroll, pinch or use plus and minus to zoom. W toggles wireframe. Double-tap or press 0 to reset. When enlarged, use two fingers or Shift and drag to pan. Press Escape to close.</p>
         <div class="tools" role="group" aria-label="Model controls" hidden>
+          <button id="panBtn" aria-label="Pan model" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#pan"/></svg></button>
           <button id="wireBtn" aria-label="Wireframe" aria-pressed="false"><svg aria-hidden="true"><use href="#mesh"/></svg></button>
           <button id="resetBtn" aria-label="Reset view"><svg aria-hidden="true"><use href="#reset"/></svg></button>
           <button id="motionBtn" aria-label="Pause motion"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+          <button id="expandBtn" aria-label="Enlarge model"><svg aria-hidden="true"><use href="#expand"/></svg></button>
         </div>
         <div class="loading" aria-hidden="true"><i></i></div>
         <span id="status" class="sr" role="status"></span>
