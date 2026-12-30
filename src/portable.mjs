@@ -32,7 +32,7 @@ const page=(await readFile('index.html','utf8'))
   .replace(/<link rel="preload"[^>]*>/g,'')
   .replace('<link rel="stylesheet" href="./style.css?celadon=1">',()=>'<style>'+css+'</style>')
   .replace('<script src="./static/intro.js?celadon=1" fetchpriority="high" defer></script>','')
-  .replace('<script src="./static/vision.js?celadon=1" defer></script>','')
+  .replace('<script src="./static/vision.js?celadon=2" defer></script>','')
   .replace('</body>',()=>'<script>window.LZ_OFFLINE='+JSON.stringify(files)+'</script>\n<script>'+intro+'</script>\n<script>'+
      js.replace(/<\/script/gi,'<\\/script')+'</script>\n<!--\n'+notices.join('\n').replaceAll('--','- -')+'-->\n</body>')
 if(!page.includes('window.LZ_OFFLINE=')||page.includes('src="./static/'))throw Error('Template has changed')

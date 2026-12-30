@@ -232,6 +232,9 @@ function release(piece) {
   for(const v of new Set([m.geometry,m.material,u.net,u.edges,u.solid,u.colour]))v?.dispose()
  })
 }
+// Default framing for the interactive exhibit and its still preview.
+const defaultZoom = .8
+
 export class Viewer {
  constructor(el) {
   this.world=el
@@ -287,6 +290,7 @@ export class Viewer {
   this.tools.hidden=true
   this.canvas.hidden=true
   this.poster.src=asset('img/'+info.file+'-view.webp')
+  this.poster.style.transform='scale('+defaultZoom+')'
   this.poster.hidden=false
   this.poster.alt=info.caption
   this.world.dataset.model=info.file
@@ -358,16 +362,16 @@ export class Viewer {
  reset(snap=false){
   const info=exhibits[this.i]
   if(!info)return
-  this.pitch=info.pitch;this.yaw=info.yaw;this.zoom=1
+  this.pitch=info.pitch;this.yaw=info.yaw;this.zoom=defaultZoom
   this.free=false
   this.offsetX=this.offsetY=0
-  if(snap||this.reduced.matches){this.rx=this.pitch;this.ry=this.yaw;this.rz=1}
+  if(snap||this.reduced.matches){this.rx=this.pitch;this.ry=this.yaw;this.rz=this.zoom}
   else this.ry=this.yaw+Math.atan2(Math.sin(this.ry-this.yaw),Math.cos(this.ry-this.yaw))
   this.refresh()
  }
  adjust(x=0,y=0,k=1){
   this.free=true
-  this.yaw+=x;this.pitch=clamp(this.pitch+y,-.61,1.21);this.zoom=clamp(this.zoom*k,.65,2.65)
+  this.yaw+=x;this.pitch=clamp(this.pitch+y,-.61,1.21);this.zoom=clamp(this.zoom*k,.65*defaultZoom,2.65)
   this.refresh()
  }
  wire(){
