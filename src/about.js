@@ -38,7 +38,6 @@ export class About {
   this.observe=new ResizeObserver(()=>this.measure())
   this.wake=()=>{
    if(!this.active)return
-   this.header.classList.toggle('scrolled',scrollY>4)
    if(!this.raf&&!this.motion.matches&&!document.hidden)this.raf=requestAnimationFrame(this.tick)
   }
   this.reset=()=>{
@@ -94,7 +93,6 @@ export class About {
   window.removeEventListener('scroll',this.wake)
   document.removeEventListener('visibilitychange',this.wake)
   this.motion.removeEventListener('change',this.reset)
-  this.header.classList.remove('scrolled')
   this.garden.dispose()
  }
  replay(){

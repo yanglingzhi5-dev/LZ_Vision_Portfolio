@@ -265,9 +265,8 @@ nav a{white-space:nowrap}
 .reading header{position:sticky;top:0;z-index:6}
 .reading header::before{
  content:"";position:absolute;inset:0 calc(-1 * var(--gutter));z-index:-1;
- background:linear-gradient(112deg,#edf4e9,#e4efe4);opacity:0;transition:opacity .2s;pointer-events:none
+ background:linear-gradient(112deg,#eff4eb,#e4efe4);pointer-events:none
 }
-.reading header.scrolled::before{opacity:1}
 #about{scroll-margin-top:180px;position:relative;--space:clamp(64px,6.8 * var(--unit),134px)}
 .portrait{isolation:isolate;position:relative;height:clamp(38 * var(--unit),74 * var(--vh),49 * var(--unit));overflow:hidden;background:#151e1d}
 .portrait-photo,.painting svg,#garden .reveal{-webkit-mask-image:var(--veil);mask-image:var(--veil)}
