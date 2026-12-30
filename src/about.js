@@ -23,12 +23,12 @@ function reveal(el,p){
  el.style.setProperty('--to',116-116*p+'%')
 }
 export class About {
- constructor(root){
+ constructor(root,display){
   this.root=root
   this.stream=root.querySelector('.stream')
   this.header=document.querySelector('header')
   this.fish=new Goldfish(root.querySelector('#goldfish'))
-  this.garden=new Garden(root.querySelector('#garden'),()=>this.wake())
+  this.garden=new Garden(root.querySelector('#garden'),()=>this.wake(),display)
   this.sketch=root.querySelector('[data-art="sketch"]')
   this.mesh=root.querySelector('[data-art="mesh"]')
   this.colour=root.querySelector('.finish')
@@ -44,11 +44,12 @@ export class About {
    this.measure()
   }
   this.resize=()=>this.measure()
+  this.resume=()=>{this.last=0;this.wake()}
   this.tick=stamp=>{
    this.raf=0
    if(!this.active||document.hidden||this.motion.matches)return
    if(stamp-this.last<29){this.wake();return}
-   const dt=Math.min(.075,(stamp-this.last)/1000)
+   const dt=this.last?Math.min(.16,(stamp-this.last)/1000):1/30
    this.last=stamp
    this.time+=dt
    if(this.animate(dt))this.wake()
@@ -76,7 +77,7 @@ export class About {
   this.observe.observe(this.header)
   window.addEventListener('resize',this.resize)
   window.addEventListener('scroll',this.wake,{passive:true})
-  document.addEventListener('visibilitychange',this.wake)
+  document.addEventListener('visibilitychange',this.resume)
   this.motion.addEventListener('change',this.reset)
   this.measure()
  }
@@ -88,13 +89,14 @@ export class About {
   this.raf=0
   window.removeEventListener('resize',this.resize)
   window.removeEventListener('scroll',this.wake)
-  document.removeEventListener('visibilitychange',this.wake)
+  document.removeEventListener('visibilitychange',this.resume)
   this.motion.removeEventListener('change',this.reset)
   this.garden.dispose()
  }
  replay(){
   this.time=this.last=this.position=this.pause=0
   this.jump=-1
+  this.garden.last=-Infinity
   this.phase(this.motion.matches?'still':'glass')
   this.progress=-1
   this.setPrint(this.motion.matches?1:0)
@@ -205,6 +207,11 @@ export class About {
    return false
   }
   this.position=mix(this.position,y,1-Math.exp(-dt*11))
+  if(this.jump>=0&&y<begin-16){
+   this.jump=-1
+   this.pause=0
+   this.garden.last=-Infinity
+  }
   const visible=pot.y+origin-y<height
   if(pot.y+origin-y<height*1.5&&!navigator.connection?.saveData)garden.prepare()
   const p=this.jump>=0?1:limit((y-begin)/(trigger-begin))
@@ -248,7 +255,7 @@ export class About {
     fish.hide()
    }
   }
-  if(visible&&this.progress>.42)garden.paint(time,this.jump<.94?-1:this.jump-.94)
+  if(visible&&this.progress>.42)garden.paint(time,this.jump<.94?-1:this.jump-.94,dt)
   return this.jump<3.3
  }
 }

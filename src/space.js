@@ -1,7 +1,5 @@
 import * as T from 'three'
-import {LightStage} from './light.js'
 import {glazePorcelain} from './porcelain.js'
-import {attachRenderer,sceneFile,sizeRenderer} from './base.js'
 import {asset,clamp,exhibits} from './content.js'
 
 // Preserve the Blender vertex paint. Inlay, wood, leaves and glaze are shaded in model space.
@@ -254,6 +252,9 @@ function wireframe(mesh,on){
  if(!cache.solid&&on){
   cache.solid=mesh.geometry;cache.colour=mesh.material
   cache.net=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone()
+  for(const name of Object.keys(cache.net.attributes)){
+   if(name!=='position'&&name!=='normal')cache.net.deleteAttribute(name)
+  }
   const n=cache.net.attributes.position.count
   const a=new Uint8Array(n*3)
   for(let i=0;i<n;i++)a[i*3+i%3]=1
@@ -263,6 +264,19 @@ function wireframe(mesh,on){
  if(!cache.solid)return
  mesh.geometry=on?cache.net:cache.solid
  mesh.material=on?cache.edges:cache.colour
+}
+
+// The expanded wire mesh can be much larger than the indexed original.
+// Keep it only for the active exhibit, never for every model in the cache.
+export function resetWire(piece){
+ piece?.obj.traverse(m=>{
+  if(!m.isMesh||!m.userData.net)return
+  wireframe(m,false)
+  const u=m.userData
+  u.net.dispose()
+  u.edges.dispose()
+  delete u.net;delete u.edges;delete u.solid;delete u.colour
+ })
 }
 
 const kind={Walnut:1,Leather:1,Bark:1,Maple:2,Bamboo:2,Hair:2,Cotton:3,Silk:3,Straw:3,Stone:4,Slate:4,Water:5,Iris:6,Obsidian:6,Ceramic:6,Gilded_Carp:6,Projector:6,Reel0:6,Reel1:6,Glow:7,CutPaper:8,Ivory:8,Inlay:8,Boat:8,PaintedSun:8,PaintedWater:9,Celadon:10,Bloom:11,Floret:11,Moss:12,Turf:12,Cliff:13,Brass:14,Conifer:15,Paving:4,Drift:8}
@@ -275,6 +289,7 @@ export function exhibit(obj,info){
  obj.position.sub(bounds.getCenter(new T.Vector3()))
  group.updateMatrixWorld(true)
  const root={value:new T.Matrix4()},time={value:0}
+ const ripple=info.file==='valley'?{point:new T.Vector3(.04,.355,.545).add(obj.position),age:{value:-1}}:null
  const joints={}
  obj.traverse(mesh=>{
   if(!mesh.isMesh)return
@@ -283,6 +298,11 @@ export function exhibit(obj,info){
    roomLight:{value:info.file==='guesthouse'?1:0},garden:{value:info.file==='valley'?1:0},materialKind:{value:kind[mesh.name]||0}
   },vertexShader:objectVertex,fragmentShader:objectFrag})
   if(mesh.name==='Porcelain')glazePorcelain(mesh)
+  if(ripple&&(mesh.name==='Water'||mesh.name==='Drift')){
+   mesh.material.defines={RIVER:1}
+   mesh.material.uniforms.impact={value:ripple.point}
+   mesh.material.uniforms.rippleAge=ripple.age
+  }
   if(['Boat','Gilded_Carp','Line','Reel0','Reel1','Iris'].includes(mesh.name)){
    joints[mesh.name]={node:mesh,p:mesh.position.clone(),s:mesh.scale.clone()}
   }
@@ -293,7 +313,7 @@ export function exhibit(obj,info){
  const posed=new T.Box3().setFromObject(group,true)
  const size=posed.getSize(new T.Vector3()), center=posed.getCenter(new T.Vector3())
  group.rotation.set(0,0,0)
- return {obj,group,dim,root,time,size,center,joints}
+ return {obj,group,dim,root,time,size,center,joints,ripple}
 }
 function animateJoints(piece,t) {
  const {Boat,Gilded_Carp:fish,Line,Iris,Reel0,Reel1}=piece.joints
@@ -322,9 +342,14 @@ export function release(piece) {
 const defaultZoom = .8
 
 export class Viewer {
- constructor(el) {
+ constructor(el,display) {
   this.world=el
-  this.canvas=el.querySelector('canvas')
+  this.display=display
+  this.retry=el.querySelector('#retry3d')
+  this.retry.onclick=()=>{
+   this.retry.textContent='Reconnecting…'
+   this.display.retry(true)
+  }
   this.stage=el.querySelector('#stage')
   this.visit=document.querySelector('#visit')
   this.panBtn=el.querySelector('#panBtn')
@@ -336,12 +361,9 @@ export class Viewer {
   this.wireBtn=el.querySelector('#wireBtn')
   this.motion=el.querySelector('#motionBtn')
   this.status=el.querySelector('#status')
-  this.scene=new T.Scene()
   this.camera=new T.OrthographicCamera(-1,1,1,-1,.1,20)
   this.camera.position.z=5
-  this.cache=new Map()
   this.i=-1
-  this.request=0
   this.reduced=matchMedia('(prefers-reduced-motion:reduce)')
   this.paused=this.reduced.matches
   this.tab=true
@@ -360,12 +382,16 @@ export class Viewer {
   document.addEventListener('lz-enter',()=>this.refresh())
   window.addEventListener('pageshow',()=>this.refresh())
  }
+ get canvas(){return this.display.canvas}
  visible(yes){
   this.tab=yes
   if(yes)this.resize()
   else {
    this.activePointers.clear()
-   if(this.inspecting)this.reset(true)
+   this.reset(true)
+   cancelAnimationFrame(this.raf)
+   this.raf=0
+   this.display.stop(this)
   }
  }
  refresh(){
@@ -389,7 +415,7 @@ export class Viewer {
    a.style.setProperty('--visit-x',(rect.width/2-r.left-a.offsetLeft-a.offsetWidth/2)+'px')
    a.style.setProperty('--visit-y',(rect.height-r.top-a.offsetTop-a.offsetHeight)+'px')
   }
-  if(this.renderer)sizeRenderer(this.renderer,rect.width,rect.height)
+  if(this.display.owner===this&&!this.switching)this.display.resize(rect.width,rect.height)
   this.refresh()
  }
  unbind(on){
@@ -426,81 +452,64 @@ export class Viewer {
   const {size}=this.piece
   return Math.max(size.y/(.907*this.height),size.x/(.914*this.width))/zoom
  }
- still(info){
+ unavailable(){
+  const info=exhibits[this.i]
+  this.switching=true
+  this.activePointers.clear()
   this.reset(true)
   this.world.classList.add('live')
   this.world.setAttribute('aria-busy','false')
   this.tools.hidden=true
   this.canvas.hidden=true
-  this.poster.src=asset('img/'+info.file+'-view.webp')
+  this.retry.textContent='Retry 3D'
+  this.retry.hidden=false
+  const url=asset('img/'+info.file+'-view.webp')
+  if(this.poster.getAttribute('src')!==url)this.poster.src=url
   this.poster.style.transform='scale('+defaultZoom+')'
   this.poster.hidden=false
   this.poster.alt=info.caption
   this.world.dataset.model=info.file
-  this.status.textContent='Still view of '+info.caption
+  this.status.textContent='Showing a still preview. Select Retry 3D to reconnect.'
  }
- async show(i,force=false){
-  if(!force&&i===this.i&&this.poster.hidden)return
-  const info=exhibits[i], ticket=++this.request, previous=this.i
+ show(i){
+  if(this.display.owner===this&&i===this.i&&this.poster.hidden)return
+  const info=exhibits[i],previous=this.i
+  const change=previous>=0&&i!==previous&&this.display.owner===this
   this.i=i
+  this.switching=true
   this.world.classList.remove('live')
   this.world.setAttribute('aria-busy','true')
   this.status.textContent='Loading '+info.title
   this.canvas.setAttribute('aria-label',info.caption)
   this.activePointers.clear()
   this.tools.hidden=true
+  this.retry.hidden=true
   this.wireBtn.setAttribute('aria-pressed','false')
   this.wired=false
   this.reset(true)
-  this.switching=true
-  const delay=previous>=0&&!this.reduced.matches&&this.tab?220:0
-  const wait=new Promise(resolve=>setTimeout(resolve,delay))
-  if(!window.WebGL2RenderingContext)return this.still(info)
-  try{
-   if(!this.renderer){
-    this.renderer=attachRenderer(this.canvas,()=>this.show(this.i,true),()=>{
-     ++this.request
-     this.still(exhibits[this.i])
-    })
-    this.light=new LightStage()
-   }
-   let load=this.cache.get(i)
-   if(!load){
-    load=sceneFile(info.file).then(obj=>exhibit(obj,info))
-    this.cache.set(i,load)
-   }
-   const [piece]=await Promise.all([load,wait])
-   if(ticket!==this.request)return
-   this.cache.delete(i)
-   this.cache.set(i,load)
-   while(this.cache.size>3){
-    const [key,value]=this.cache.entries().next().value
-    value.then(release,()=>{})
-    this.cache.delete(key)
-   }
-   this.scene.clear()
-   this.scene.add(piece.group)
-   this.piece=piece
-   animateJoints(piece,0)
-   piece.obj.traverse(m=>wireframe(m,false))
-   this.light.direct(this.renderer,this.scene,piece)
-   this.canvas.hidden=false
-   this.poster.hidden=true
-   this.tools.hidden=false
-   this.resize()
-   this.clock=0
-   this.switching=false
-   this.swivel=this.reduced.matches||previous===-1?0:(previous>i?-.2:.2)
-   if(this.aspect)this.draw(0)
-   this.status.textContent=info.caption
-   this.world.dataset.model=info.file
-   this.world.setAttribute('aria-busy','false')
-   this.world.classList.add('live')
-   this.refresh()
-  }catch(err){
-   this.cache.delete(i)
-   if(ticket===this.request){console.warn('Using local model preview.',err);this.still(info)}
-  }
+  this.swivel=this.reduced.matches||!change?0:(previous>i?-.2:.2)
+  this.display.start(this,i,change&&!this.reduced.matches?120:0)
+ }
+ connected(piece){
+  const info=exhibits[this.i]
+  const retryFocused=document.activeElement===this.retry
+  this.piece=piece
+  this.clock=0
+  this.switching=false
+  this.wired=false
+  this.wireBtn.setAttribute('aria-pressed','false')
+  this.canvas.setAttribute('aria-label',info.caption)
+  this.resize()
+  if(!this.draw(0))return
+  this.poster.hidden=true
+  this.retry.hidden=true
+  if(retryFocused)this.canvas.focus({preventScroll:true})
+  this.tools.hidden=false
+  this.status.textContent=info.caption
+  this.world.dataset.model=info.file
+  this.world.setAttribute('aria-busy','false')
+  this.world.classList.add('live')
+  this.refresh()
  }
  reset(snap=false){
   const info=exhibits[this.i]
@@ -535,11 +544,12 @@ export class Viewer {
   if(!this.piece||this.switching)return
   this.wired=!this.wired
   this.wireBtn.setAttribute('aria-pressed',String(this.wired))
-  this.piece.obj.traverse(m=>wireframe(m,this.wired))
+  if(this.wired)this.piece.obj.traverse(m=>wireframe(m,true))
+  else resetWire(this.piece)
   this.refresh()
  }
  connections(){
-  const canvas=this.canvas,pt=this.activePointers=new Map()
+  const stage=this.stage,pt=this.activePointers=new Map()
   this.wireBtn.onclick=()=>this.wire()
   this.panBtn.onclick=()=>this.setPan(!this.panning)
   this.expandBtn.onclick=()=>{
@@ -549,21 +559,21 @@ export class Viewer {
    this.adjust(0,0,clamp(this.pixelSize(1)/fit,1.04,2.65)/this.zoom)
   }
   document.addEventListener('keydown',e=>{
-   if(this.inspecting&&e.key==='Escape'){e.preventDefault();this.reset();canvas.focus({preventScroll:true})}
+   if(this.inspecting&&e.key==='Escape'){e.preventDefault();this.reset();this.canvas.focus({preventScroll:true})}
   })
   this.world.querySelector('#resetBtn').onclick=()=>this.reset()
   this.motion.onclick=()=>{this.paused=!this.paused;this.updateMotion();this.refresh()}
   this.reduced.addEventListener('change',()=>{this.paused=this.reduced.matches;this.updateMotion();this.refresh()})
   let last=0,tap=null
   const span=()=>{const [a,b]=pt.values();return b?Math.hypot(a.x-b.x,a.y-b.y):0}
-  canvas.addEventListener('pointerdown',e=>{
+  stage.addEventListener('pointerdown',e=>{
    if(e.button!==0||this.switching)return
-   canvas.setPointerCapture(e.pointerId)
+   this.canvas.setPointerCapture(e.pointerId)
    pt.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,at:performance.now(),multi:false})
    if(pt.size>1)for(const p of pt.values())p.multi=true
    last=span()
   })
-  canvas.addEventListener('pointermove',e=>{
+  stage.addEventListener('pointermove',e=>{
    const p=pt.get(e.pointerId)
    if(!p)return
    const dx=e.clientX-p.x,dy=e.clientY-p.y
@@ -577,7 +587,7 @@ export class Viewer {
    }else if(this.inspecting&&(this.panning||e.shiftKey))this.pan(dx,dy)
    else this.adjust(5.35*dx/(this.inspecting?this.frame.w:this.width),2.84*dy/(this.inspecting?this.frame.h:this.height))
   })
-  for(const key of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(key,e=>{
+  for(const key of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(key,e=>{
    const p=pt.get(e.pointerId)
    if(!p)return
    pt.delete(e.pointerId)
@@ -588,13 +598,13 @@ export class Viewer {
     else tap={x:p.x,y:p.y,at:now}
    }else tap=null
   })
-  canvas.addEventListener('dblclick',()=>this.reset())
-  canvas.addEventListener('wheel',e=>{
+  stage.addEventListener('dblclick',()=>this.reset())
+  stage.addEventListener('wheel',e=>{
    if(e.ctrlKey||this.switching)return
    e.preventDefault()
    this.adjust(0,0,Math.exp(-.00113*e.deltaY*(e.deltaMode===1?17:1)))
   },{passive:false})
-  canvas.addEventListener('keydown',e=>{
+  stage.addEventListener('keydown',e=>{
    const act={ArrowUp:[0,-.16],ArrowDown:[0,.16],ArrowLeft:[-.33],ArrowRight:[.33],'+':[0,0,1.12],'=':[0,0,1.12],'-':[0,0,.88]}[e.key]
    if(act){
     e.preventDefault()
@@ -616,7 +626,7 @@ export class Viewer {
   if(!this.tab||document.hidden||this.switching||!this.piece||!this.poster.hidden||!this.aspect)return
   if(document.body.classList.contains('presenting'))return
   const elapsed=now-(this.lastFrame||0)
-  if(this.dirty||elapsed>=31){
+  if(this.dirty||elapsed>=39){
    this.lastFrame=now
    this.dirty=false
    this.draw(Math.min(.065,elapsed/1000))
@@ -624,9 +634,8 @@ export class Viewer {
   if(this.dirty||!this.paused)this.raf=requestAnimationFrame(this.tick)
  }
  draw(dt){
-  const {group,root,time,center}=this.piece
+  const {center}=this.piece
   if(!this.paused)this.clock+=dt
-  time.value=this.clock
   animateJoints(this.piece,this.clock)
   const track=!this.free&&!this.paused
   const tx=this.pitch+(track?this.offsetY:0)
@@ -635,10 +644,6 @@ export class Viewer {
   this.rx+=(tx-this.rx)*damp;this.ry+=(ty-this.ry)*damp;this.rz+=(this.zoom-this.rz)*damp
   this.swivel*=Math.exp(-dt*9)
   if(Math.abs(this.rx-tx)+Math.abs(this.ry-ty)+Math.abs(this.rz-this.zoom)+Math.abs(this.swivel)>.0005)this.dirty=true
-  this.light.tilt(this.rx)
-  group.rotation.set(this.rx,this.ry+this.swivel,0,'XYZ')
-  group.updateMatrixWorld(true)
-  root.value.copy(group.matrixWorld).invert()
   const cam=this.camera
   const target=this.inspecting?1:0
   this.focusAmount+=(target-this.focusAmount)*damp
@@ -653,7 +658,7 @@ export class Viewer {
   cam.position.x=center.x-unit*((f.x-f.w*.5)*(1-t)+this.panX)
   cam.position.y=center.y+unit*((f.y-f.h*.5)*(1-t)+this.panY)
   cam.bottom=-half;cam.top=half;cam.updateProjectionMatrix()
-  this.renderer.render(this.scene,cam)
+  return this.display.render(this,cam,this.clock,this.rx,this.ry+this.swivel)
  }
 }
 

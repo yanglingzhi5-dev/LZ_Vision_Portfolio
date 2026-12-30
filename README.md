@@ -14,6 +14,8 @@ With the model focused, press the arrow keys to turn it, + or − to zoom, W for
 
 The eight-second LZ Vision opening plays once per tab session. It starts muted, with sound and skip controls. Escape skips it as well. A preference for reduced motion or data saving skips the film. Reduced motion pauses the model by default.
 
+If 3D is interrupted, a still preview appears while the site reconnects. Select **Retry 3D** to try again on Home. A browser with WebGL 2 is needed for rotation, zoom and wireframe.
+
 ## Development
 
 Run `npm ci`, `npm run build` and `npm start` with Node.js 20 or newer. Open [the local site](http://127.0.0.1:4173/). GitHub Pages serves the repository root. Commit rebuilt copies of `static/vision.js` and `static/intro.js` alongside changes to their sources. Run `npm run portable` to create a self-contained offline copy.
@@ -22,9 +24,10 @@ Run `npm ci`, `npm run build` and `npm start` with Node.js 20 or newer. Open [th
 - `src/main.js` manages selection and routes. The empty content area has a `data-section` attribute for each future page.
 - `src/about.js` measures the space below each heading to keep the scroll path clear of text. `src/fish.js` animates the goldfish, its fins, the splash and the receding ripples on a small canvas.
 - `src/porcelain.js` draws the cobalt landscape on the Interaction Design and Storyboards brush holders. The rim and inner wall stay white.
-- `src/garden.js` reuses the valley model for the closing scene. The sketch, wireframe and still under `static/about/` share its camera. Without WebGL the still replaces the live model. Reduced motion shows the completed landscape and skips the fish animation.
+- `src/garden.js` frames the valley for the closing scene. Its sketch, wireframe and colour print under `static/about/` match the camera. The print stays visible until a live frame is ready. Reduced motion shows the completed landscape and skips the fish animation.
 - `src/intro.js` controls the original LZ Vision film. Its small-screen version retains the full frame.
-- `src/space.js` and `src/light.js` draw the Blender models with Three.js, vertex colours, procedural shading and contact shadows. Only the selected model loads on entry. The miniature valley has continuous banks, a single pool, a turned celadon bowl and curved, tiled roofs. The viewer caches up to three models and suspends animation off the home page and in hidden tabs.
+- `src/display.js` shares one WebGL canvas, renderer and lighting setup across Home and About. It caches two models on coarse pointers and three elsewhere. Losing the context hides the damaged canvas. The display accepts a browser restore or retries with a smaller drawing buffer and a new surface.
+- `src/space.js` and `src/light.js` draw the Blender models with Three.js, vertex colours, procedural shading and contact shadows. Only the selected model loads on entry. Wireframe geometry is released on exit. Home animation stops off the home page and in hidden tabs.
 - `static/img/` contains stills captured from the 3D viewer for devices without WebGL 2. `node src/audit.mjs` checks all six GLB exports and their matching previews.
 
 ## Third-party notices

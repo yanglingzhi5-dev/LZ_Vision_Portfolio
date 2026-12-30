@@ -1,12 +1,14 @@
 import {exhibits} from './content.js'
 import {Viewer} from './space.js'
+import {Display} from './display.js'
 import {About} from './about.js'
 
 const $ = s => document.querySelector(s)
-const viewer = new Viewer($('#world'))
+const display = new Display($('#stage canvas'))
+const viewer = new Viewer($('#world'),display)
 const nav = $('nav'), indicator = $('nav i')
 const sections = {about:'About', projects:'Projects', resume:'Résumé', contact:'Contact'}
-const story = new About($('#about'))
+const story = new About($('#about'),display)
 const baseTitle = document.title
 let current = 0, onHome = false, returning = false
 const options = exhibits.map(({title},i)=>{

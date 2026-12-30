@@ -4,8 +4,9 @@ import * as T from 'three'
 // The first pass sees the object from a high warm window, the second looks up
 // from underneath it. The latter keeps tiny feet in contact with the floor.
 export class LightStage {
- constructor(){
-  this.maps=[1536,512].map(n=>{
+ constructor(lightweight=false){
+  const sizes=lightweight?[1024,256]:matchMedia('(pointer:coarse)').matches?[1280,384]:[1536,512]
+  this.maps=sizes.map(n=>{
    const out=new T.WebGLRenderTarget(n,n,{minFilter:T.NearestFilter,magFilter:T.NearestFilter})
    out.depthTexture=new T.DepthTexture(n,n,T.UnsignedIntType)
    return out
@@ -88,4 +89,11 @@ export class LightStage {
   group.add(this.floor)
  }
  tilt(rx){this.floor.visible=rx>.015;this.floor.material.uniforms.scale.value=rx}
+ dispose(){
+  this.floor.removeFromParent()
+  this.maps.forEach(map=>map.dispose())
+  this.floor.geometry.dispose()
+  this.simple.dispose()
+  this.mat.dispose()
+ }
 }

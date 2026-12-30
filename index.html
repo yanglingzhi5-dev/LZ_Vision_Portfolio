@@ -20,9 +20,9 @@
   <link rel="icon" href="./static/blossom.svg" type="image/svg+xml">
   <link rel="preload" href="./static/type/cormorant-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./static/type/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?celadon=7">
+  <link rel="stylesheet" href="./style.css?celadon=8">
   <script src="./static/intro.js?celadon=1" fetchpriority="high" defer></script>
-  <script src="./static/vision.js?celadon=7" defer></script>
+  <script src="./static/vision.js?celadon=8" defer></script>
 </head>
 <body class="arriving">
 <svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -66,7 +66,7 @@
     <section class="viewer" aria-label="3D exhibit">
       <div id="world" aria-busy="true">
         <div id="stage">
-          <canvas tabindex="0" aria-label="Interactive model" aria-describedby="gestures" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight W 0 Escape"></canvas>
+          <canvas hidden tabindex="0" aria-label="Interactive model" aria-describedby="gestures" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight W 0 Escape"></canvas>
           <img id="poster" alt="" hidden>
         </div>
         <p id="gestures" class="sr">Drag or use arrow keys to rotate. Scroll, pinch or use plus and minus to zoom. W toggles wireframe. Double-tap or press 0 to reset. When enlarged, use two fingers or Shift and drag to pan. Press Escape to close.</p>
@@ -77,6 +77,7 @@
           <button id="motionBtn" aria-label="Pause motion"><svg aria-hidden="true"><use href="#pause"/></svg></button>
           <button id="expandBtn" aria-label="Enlarge model"><svg aria-hidden="true"><use href="#expand"/></svg></button>
         </div>
+        <button id="retry3d" hidden>Retry 3D</button>
         <div class="loading" aria-hidden="true"><i></i></div>
         <span id="status" class="sr" role="status"></span>
       </div>
@@ -138,7 +139,7 @@
       <div id="garden" role="img" aria-label="A sketch becomes a wireframe, then a miniature landscape in a celadon bowl.">
         <img data-art="sketch" alt="">
         <img data-art="mesh" class="reveal" alt="">
-        <div class="reveal finish"><img data-art="valley" alt=""><canvas aria-hidden="true"></canvas></div>
+        <div class="reveal finish"><img data-art="valley" alt=""></div>
       </div>
     </section>
     <div class="stream" aria-hidden="true"><canvas id="goldfish"></canvas></div>
