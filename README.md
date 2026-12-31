@@ -4,9 +4,9 @@
 
 [![Lingzhi Yang’s portfolio with a miniature valley in a celadon bowl](static/social.jpg)](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/)
 
-Select a discipline to change the model. The framed button opens the corresponding section. Game Design appears first on a new visit. [About](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/#about) includes a portrait, background, influences, skills and creative philosophy. Open [Characters & Props](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/#work/characters-and-props) to explore 15 characters from Peach Blossom Spring. The other five disciplines and the Projects, Résumé and Contact landing pages are reserved for future work.
+Select a discipline to change the model. The framed button opens the corresponding section. Game Design appears first on a new visit. [About](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/#about) includes a portrait, background, influences, skills and creative philosophy. Open [Characters & Props](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/#work/characters-and-props) to explore 10 characters from Peach Blossom Spring. The other five disciplines and the Projects, Résumé and Contact landing pages are reserved for future work.
 
-Select a portrait to view the character in 3D. Lin Zhou has two outfits. Use the arrows to visit adjacent characters and return to Characters & Props to resume browsing. Character pages include original game or cinematic stills, prop studies and, for selected roles, clips, model comparisons and technical views.
+Select a portrait to view the character in 3D. Lin Zhou has two outfits. Use the arrows to visit adjacent characters and return to Characters & Props to resume browsing. Hover over a portrait for a short preview. Each character has a dedicated film drawn from gameplay or cinematics. Select the play button to watch it or the image icon to inspect the still. Selected roles also feature model comparisons and technical views.
 
 ## Explore
 

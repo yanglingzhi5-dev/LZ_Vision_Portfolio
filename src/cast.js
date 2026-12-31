@@ -15,13 +15,12 @@ function cabinet(){
  return `<div class="c-title"><h1 tabindex="-1">Characters &amp; <em>Props</em></h1></div>
   <div class="c-sub"><span>Peach Blossom Spring</span></div>
   <div class="c-grid">${entries.map((e,index)=>`
-   <a class="c-card" href="${link(e)}" data-id="${e.id}"${e.still?' data-still':''}>
-    <div class="c-wood"><div class="c-glass"><img width="720" height="900" src="${media(e.id+'-cover')}" alt="" loading="${index<5?'eager':'lazy'}" decoding="async">${corners()}</div></div>
+   <a class="c-card" href="${link(e)}" data-id="${e.id}" style="--ink:url('${media(e.id+'-ink')}')">
+    <div class="c-wash"><div class="c-print"><img width="720" height="900" src="${media(e.id+'-cover')}" alt="" loading="${index<5?'eager':'lazy'}" decoding="async"></div></div>
     <span>${e.name}</span>
    </a>`).join('')}</div>
   <footer><span>Lingzhi Yang</span><a href="#home" class="cast-link">Back to home ${icon('arrow')}</a></footer>`
 }
-function corners(){return '<i class="c-corner"></i><i class="c-corner"></i>'}
 function model(e){
  const ctrl=(act,label,sym,txt='')=>`<button data-act="${act}" type="button" aria-label="${label}" title="${label}">${sym?icon(sym):txt}</button>`
  return `<div class="cast-slot"><div class="c-frame${e.outfits?' with-outfits':''}">
@@ -30,7 +29,7 @@ function model(e){
     <span class="c-view">3D View</span>
     <div class="cast-status" role="status">Loading 3D…</div>
     <div class="c-shadow"></div>
-   </div>${corners()}
+   </div>
    ${e.outfits?'<div class="c-outfits" role="group" aria-label="Outfit">'+e.outfits.map(([key,name])=>'<button data-outfit="'+key+'">'+name+'</button>').join('')+'</div>':''}
    <div class="cast-actions" role="group" aria-label="Model controls">
     <span class="c-hint"><svg viewBox="0 0 24 24"><path d="M5 17C-2 14 1 7 12 7S27 15 14 17H9m3-3-3 3 3 3"/></svg>Drag to rotate</span>
@@ -41,9 +40,20 @@ function model(e){
    <span class="sr" id="cast-guide">Use arrow keys to rotate, plus and minus to zoom, Shift and drag to pan, W for wireframe and 0 to reset. Full screen supports two-finger pan and pinch.</span>
   </div></div>`
 }
-function plate(src,alt,caption='',kind='',clip=false){
+function plate(src,alt,caption='',kind=''){
  return `<figure><button class="c-plate ${kind}" aria-label="Enlarge image · ${alt}"><img loading="lazy" src="${src}" alt="${alt}">${expand}</button>
-   ${caption?'<figcaption>'+caption+(clip?'<button class="c-clip">'+icon('play')+'Play clip</button>':'')+'</figcaption>':''}</figure>`
+   ${caption?'<figcaption>'+caption+'</figcaption>':''}</figure>`
+}
+function film(e){
+ return `<figure class="c-scene">
+   <button class="c-clip" aria-label="Play ${e.cinematic?'cinematic':'gameplay'} · ${e.name}">
+    <img src="${media(e.id+'-scene')}" alt="${e.description}">
+    <span>${icon('play')}<b>Play film</b></span>
+   </button>
+   <figcaption>${e.cinematic?'Cinematic':'In game'} &nbsp;/&nbsp; ${e.scene}
+    <button class="c-still" aria-label="Enlarge still · ${e.name}">${expand} View still</button>
+   </figcaption>
+  </figure>`
 }
 function chapter(e){
  const i=entries.indexOf(e),next=entries[(i+1)%entries.length],prev=entries[(i+entries.length-1)%entries.length]
@@ -53,7 +63,7 @@ function chapter(e){
   <article class="c-hero">
    ${model(e)}
    <div class="c-copy"><small>Peach Blossom Spring</small><h1 tabindex="-1">${e.name.replace('The ','The <em>')+(e.name.startsWith('The ')?'</em>':'')}</h1><p>${e.intro}</p></div>
-   <div class="c-scene">${plate(media(e.id+'-scene'),e.description,(e.cinematic?'Cinematic':'In game')+' &nbsp;/&nbsp; '+e.scene,'wide',!e.still)}</div>
+   ${film(e)}
   </article>
   ${e.id==='ahe'?ahHeStudy():e.id==='carpenter'?carpenterStudy():study(e)}
   <footer>${back}<a class="cast-link c-next" aria-label="Next character · ${next.name}" href="${link(next)}">${next.name} ${icon('arrow')}</a></footer>`
@@ -133,36 +143,52 @@ function carpenterStudy(){
 
 // Only the hovered cabinet has a video decoder. Release it even if the
 // play promise is still pending when focus or the route changes.
+function releaseVideo(video){
+ video.pause()
+ video.removeAttribute('src')
+ video.load()
+ video.remove()
+}
 class Clips {
  constructor(root,signal){
   const options={signal}
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData)return
-  for(const card of root.querySelectorAll('.c-card:not([data-still])')){
+  for(const card of root.querySelectorAll('.c-card')){
    const start=()=>{
+    if(this.card===card)return
     this.clear()
+    this.card=card
     this.timer=setTimeout(()=>{
      if(document.hidden||!card.isConnected)return
      const v=this.video=document.createElement('video')
      v.muted=true;v.loop=true;v.playsInline=true
      v.setAttribute('aria-hidden','true')
      v.src=art('media/'+card.dataset.id+'-hover.mp4')
-     card.querySelector('.c-glass').append(v)
-     v.play().then(()=>v.classList.add('live')).catch(()=>{if(v===this.video)this.clear()})
-    },300)
+     card.querySelector('.c-print').append(v)
+     v.play().then(()=>{if(v===this.video)v.classList.add('live')}).catch(()=>{if(v===this.video)this.clear()})
+    },190)
    }
-   card.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')start()},options)
-   card.addEventListener('pointerleave',()=>this.clear(),options)
+   const end=()=>{if(this.card===card)this.clear()}
+   card.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')start()},options)
+   card.addEventListener('pointerleave',end,options)
    card.addEventListener('focus',()=>{if(card.matches(':focus-visible'))start()},options)
-   card.addEventListener('blur',()=>this.clear(),options)
+   card.addEventListener('blur',end,options)
   }
-  document.addEventListener('visibilitychange',()=>this.clear(),options)
+  const clear=()=>this.clear()
+  document.addEventListener('visibilitychange',clear,options)
+  window.addEventListener('pagehide',clear,options)
+  const observer=new IntersectionObserver(changes=>{
+   for(const change of changes){
+    if(!change.isIntersecting&&this.card===change.target)clear()
+   }
+  })
+  root.querySelectorAll('.c-card').forEach(card=>observer.observe(card))
+  signal.addEventListener('abort',()=>observer.disconnect(),{once:true})
  }
  clear(){
   clearTimeout(this.timer)
-  const v=this.video
-  if(!v)return
-  this.video=null
-  v.pause();v.removeAttribute('src');v.load();v.remove()
+  if(this.video)releaseVideo(this.video)
+  this.video=this.card=null
  }
 }
 export class Cast {
@@ -179,7 +205,8 @@ export class Cast {
     root.querySelector('.c-stats p').textContent=copy
    }
    const image=event.target.closest('.c-plate')?.querySelector('img')
-   if(event.target.closest('.c-clip'))this.enlarge(null,this.last)
+   if(event.target.closest('.c-clip'))this.enlarge(null,this.entry)
+   else if(event.target.closest('.c-still'))this.enlarge(root.querySelector('.c-clip img'))
    else if(image||event.target.closest('.compare-btn'))this.enlarge(image)
   })
  }
@@ -188,6 +215,7 @@ export class Cast {
   this.abort=new AbortController()
   const id=hash.split('/')[2]
   const entry=entries.find(e=>e.slug===id)
+  if(id&&!entry)history.replaceState(history.state,'',catalogue)
   this.entry=entry
   this.root.innerHTML=entry?chapter(entry):cabinet()
   document.title=(entry?.name||'Characters & Props')+' — Lingzhi Yang'
@@ -216,19 +244,39 @@ export class Cast {
  enlarge(image,clip){
   const dialog=this.dialog=document.createElement('dialog')
   dialog.className='plate-dialog'
-  dialog.setAttribute('aria-label',clip?'In-game footage':image?.alt||'Compare early and refined models')
+  dialog.setAttribute('aria-label',clip?clip.name+' · '+clip.scene:image?.alt||'Compare early and refined models')
   dialog.innerHTML=`<button class="dismiss" aria-label="Close">${icon('close')}</button>`
+  let playFilm
   if(clip){
    const video=document.createElement('video')
    video.controls=true
+   video.disablePictureInPicture=true
    video.muted=true
    video.playsInline=true
-   video.loop=true
-   video.poster=media(clip+'-cover')
-   video.src=art('media/'+clip+'-hover.mp4')
-   dialog.append(video)
-   video.play().catch(()=>{})
-   dialog.addEventListener('close',()=>{video.pause();video.removeAttribute('src');video.load()},{once:true})
+   video.setAttribute('aria-label',clip.name+' · '+clip.scene)
+   video.poster=media(clip.id+'-scene')
+   dialog.classList.add('film-dialog')
+   const group=document.createElement('figure')
+   group.innerHTML='<figcaption>'+clip.name+' <span>/</span> '+(clip.cinematic?'Cinematic':'Gameplay')+'</figcaption>'
+   const retry=document.createElement('button')
+   retry.textContent='Retry video'
+   retry.hidden=true
+   group.prepend(video,retry)
+   dialog.append(group)
+   playFilm=()=>{
+    retry.hidden=true
+    video.src=art('media/'+clip.id+'-film.mp4')
+    video.play().catch(()=>{if(video.error)retry.hidden=false})
+   }
+   retry.onclick=playFilm
+   video.onerror=()=>{retry.hidden=false}
+   const pause=()=>{if(document.hidden)video.pause()}
+   document.addEventListener('visibilitychange',pause)
+   dialog.addEventListener('close',()=>{
+    document.removeEventListener('visibilitychange',pause)
+    video.onerror=null
+    releaseVideo(video)
+   },{once:true})
   }else if(image){
    const zoom=document.createElement('button')
    zoom.className='plate-zoom'
@@ -257,5 +305,6 @@ export class Cast {
   },{once:true})
   document.body.append(dialog)
   dialog.showModal()
+  playFilm?.()
  }
 }

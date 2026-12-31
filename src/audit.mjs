@@ -2,6 +2,7 @@
 import {readFile,readdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {join} from 'node:path'
+import {entries} from './roster.js'
 const names=['cinema','fisher','folio','guesthouse','storyboard','valley']
 const dir='static/models'
 const paths=names.map(x=>x+'.glb').sort()
@@ -45,3 +46,26 @@ for(const name of ['portrait','portrait-small','valley','sketch','mesh']){
   }
 }
 console.log('About photographs and landscape layers verified.')
+
+// Validate the roster against the shipped media, including hover-only files.
+for(const key of ['id','slug']){
+  assert.equal(new Set(entries.map(e=>e[key])).size,entries.length,'Duplicate character '+key)
+}
+const castModels=entries.flatMap(e=>e.outfits?.map(([id])=>id)||[e.id])
+assert.deepEqual((await readdir('static/cast/models')).sort(),castModels.map(id=>id+'.glb').sort())
+for(const {id} of entries){
+  for(const kind of ['cover','scene','ink']){
+    const file=id+'-'+kind+'.webp'
+    const b=await readFile(join('static/cast/media',file))
+    assert.equal(b.toString('ascii',8,12),'WEBP',file)
+  }
+  for(const kind of ['hover','film']){
+    const file=id+'-'+kind+'.mp4'
+    const b=await readFile(join('static/cast/media',file))
+    assert.equal(b.toString('ascii',4,8),'ftyp',file)
+    const movie=b.indexOf('moov')
+    assert(movie>0&&movie<b.indexOf('mdat'),file+' must support fast start')
+    assert(b.includes('avc1')&&b.includes('vide'),file+' needs an H.264 video track')
+  }
+}
+console.log(entries.length+' characters verified with models, portraits, previews and films.')

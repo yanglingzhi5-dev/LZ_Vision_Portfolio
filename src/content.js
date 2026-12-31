@@ -7,6 +7,13 @@ export const exhibits = [
   {slug:'storyboards',title:'Storyboards',file:'storyboard',caption:'Six story panels on a walnut easel',pitch:.167,yaw:-.18},
   {slug:'animation-and-post',title:'Animation & Post',file:'cinema',caption:'A miniature screening pavilion with a working projector',pitch:.135,yaw:-.185}
 ]
-export const asset = file => window.LZ_OFFLINE?.[file] || './static/'+file+(file==='img/valley-view.webp'?'?celadon=8':/folio|storyboard/.test(file)?'?celadon=7':file.includes('valley')?'?celadon=4':'?celadon=1')
+function revision(file){
+  if(file==='cast/media/carpenter-hover.mp4'||/^cast\/media\/(lin|child)-cover\.webp$/.test(file))return 10
+  if(file==='img/valley-view.webp')return 8
+  if(/folio|storyboard/.test(file))return 7
+  if(file.includes('valley'))return 4
+  return 1
+}
+export const asset = file => window.LZ_OFFLINE?.[file] || './static/'+file+'?celadon='+revision(file)
 export const clamp = (n,min,max)=>Math.max(min, Math.min(n,max))
 
