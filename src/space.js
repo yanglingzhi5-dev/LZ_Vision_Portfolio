@@ -224,10 +224,10 @@ void main(){
  gl_FragColor=vec4(pow(max(mixed,vec3(.001)),vec3(.454545)),1.);
 }`
 const edgeVertex=/*glsl*/`
-attribute vec3 edgeCoord;
 varying vec3 bary,n;
 void main(){
- bary=edgeCoord;
+ int corner=gl_VertexID%3;
+ bary=corner==0?vec3(1.,0.,0.):corner==1?vec3(0.,1.,0.):vec3(0.,0.,1.);
  n=normalize(normalMatrix*normal);
  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
 }
@@ -246,19 +246,34 @@ void main(){
  gl_FragColor=vec4(ink,1.);
 }
 `
-function wireframe(mesh,on){
+// Wire mode needs one corner per vertex. Expand only positions and signed
+// byte normals, with no copies of the source UVs, colours or texture data.
+function wireGeometry(source){
+ const {position,normal}=source.attributes
+ const count=source.index?.count??position.count
+ const indices=source.index?.array
+ const vertices=new Float32Array(count*3),normals=new Int8Array(count*3)
+ for(let i=0,k=0;i<count;i++,k+=3){
+  const j=indices?indices[i]:i
+  vertices[k]=position.getX(j)
+  vertices[k+1]=position.getY(j)
+  vertices[k+2]=position.getZ(j)
+  normals[k]=Math.round(127*normal.getX(j))
+  normals[k+1]=Math.round(127*normal.getY(j))
+  normals[k+2]=Math.round(127*normal.getZ(j))
+ }
+ const out=new T.BufferGeometry()
+ out.setAttribute('position',new T.BufferAttribute(vertices,3))
+ out.setAttribute('normal',new T.BufferAttribute(normals,3,true))
+ if(source.boundingSphere)out.boundingSphere=source.boundingSphere.clone()
+ return out
+}
+export function wireframe(mesh,on){
  if(!mesh.isMesh)return
  const cache=mesh.userData
  if(!cache.solid&&on){
   cache.solid=mesh.geometry;cache.colour=mesh.material
-  cache.net=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone()
-  for(const name of Object.keys(cache.net.attributes)){
-   if(name!=='position'&&name!=='normal')cache.net.deleteAttribute(name)
-  }
-  const n=cache.net.attributes.position.count
-  const a=new Uint8Array(n*3)
-  for(let i=0;i<n;i++)a[i*3+i%3]=1
-  cache.net.setAttribute('edgeCoord',new T.BufferAttribute(a,3))
+  cache.net=wireGeometry(mesh.geometry)
   cache.edges=new T.ShaderMaterial({side:T.DoubleSide,vertexShader:edgeVertex,fragmentShader:edgeFragment})
  }
  if(!cache.solid)return

@@ -2,6 +2,7 @@ import {exhibits} from './content.js'
 import {Viewer} from './space.js'
 import {Display} from './display.js'
 import {About} from './about.js'
+import {Cast} from './cast.js'
 
 const $ = s => document.querySelector(s)
 const display = new Display($('#stage canvas'))
@@ -9,6 +10,7 @@ const viewer = new Viewer($('#world'),display)
 const nav = $('nav'), indicator = $('nav i')
 const sections = {about:'About', projects:'Projects', resume:'Résumé', contact:'Contact'}
 const story = new About($('#about'),display)
+const gallery = new Cast($('#cast'),display)
 const baseTitle = document.title
 let current = 0, onHome = false, returning = false
 const options = exhibits.map(({title},i)=>{
@@ -48,17 +50,21 @@ function underline() {
 }
 function route(first=false) {
  const hash=location.hash.slice(1)
- const index=exhibits.findIndex(el=>hash==='work/'+el.slug || hash==='projects/'+el.slug)
+ const cast=gallery.matches(hash)
+ const index=exhibits.findIndex(el=>hash==='work/'+el.slug || hash==='projects/'+el.slug || (cast&&el.slug==='characters-and-props'))
  const page=index!==-1||hash==='work'?'projects':Object.hasOwn(sections,hash)?hash:'home'
  const home=page==='home',about=page==='about'
  nav.querySelectorAll('a').forEach(link=>{
   if(link.hash==='#'+page) link.setAttribute('aria-current','page')
   else link.removeAttribute('aria-current')
  })
+ gallery.leave()
  document.body.classList.toggle('reading',about)
+ document.body.classList.toggle('casting',cast)
  $('#home').hidden=!home
  $('#about').hidden=!about
- $('#detail').hidden=home||about
+ $('#detail').hidden=home||about||cast
+ $('#cast').hidden=!cast
  if(!about)story.hide()
  if(home){
   document.title=baseTitle
@@ -77,6 +83,7 @@ function route(first=false) {
  }
  onHome=home
  underline()
+ if(cast){gallery.enter(hash);return}
  if(!first||about)scrollTo(0,0)
  if(about)story.show()
  if(!first)$(home?'.profile h1':about?'#about h1':'#detail h1').focus({preventScroll:true})

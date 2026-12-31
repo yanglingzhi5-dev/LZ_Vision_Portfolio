@@ -47,6 +47,7 @@ export class Display {
  discardRenderer(){
   // Release Three's bindings too. The CPU geometry remains reusable.
   resetWire(this.piece)
+  this.piece?.destroy?.()
   this.scene.clear()
   this.piece=null
   if(this.renderer){
@@ -72,7 +73,6 @@ export class Display {
    this.broken=false
   }
   this.renderer=attachRenderer(this.canvas,this.lightweight)
-  this.light=new LightStage(this.lightweight)
  }
  model(index){
   const cached=this.cache.get(index)
@@ -82,8 +82,13 @@ export class Display {
    return cached
   }
   if(this.pending?.index===index)return this.pending.promise
-  const info=exhibits[index],controller=new AbortController()
+  const info=typeof index==='object'?index:exhibits[index],controller=new AbortController()
   const promise=sceneFile(info.file,controller).then(obj=>{
+   if(info.prepare){
+    const model=info.prepare(obj)
+    if(controller.signal.aborted){model.destroy();throw Error('Character changed')}
+    return model
+   }
    if(controller.signal.aborted)throw Error('Model loading was interrupted')
    const piece=exhibit(obj,info)
    this.cache.set(index,piece)
@@ -101,6 +106,17 @@ export class Display {
   clearTimeout(this.timer)
   clearTimeout(this.idle)
   resetWire(this.piece)
+  // The garden's depth maps and the cabinet never appear together.
+  // Evict GPU allocations before decoding a character. Keep the bounded
+  // home cache on the CPU so returning won't re-download its geometry.
+  if(index?.prepare&&this.light){
+   this.scene.clear()
+   this.piece=null
+   for(const exhibit of this.cache.values())release(exhibit)
+   this.light.dispose()
+   this.light=null
+   this.renderer?.renderLists.dispose()
+  }
   this.owner=owner
   this.index=index
   this.failures=0
@@ -117,14 +133,22 @@ export class Display {
   if(serial!==this.serial||!this.owner)return
   try{
    this.open()
-   const piece=await this.model(this.index)
-   if(serial!==this.serial)return
-   if(this.renderer.getContext().isContextLost())return this.lost()
+   const requested=this.index
+   const piece=await this.model(requested)
+   if(serial!==this.serial){
+    if(piece.destroy&&(!this.owner||this.index!==requested)&&piece!==this.piece)piece.destroy()
+    return
+   }
+   if(this.renderer.getContext().isContextLost()){piece.destroy?.();return this.lost()}
    if(this.piece!==piece){
     this.scene.clear()
     this.scene.add(piece.group)
-    this.light.direct(this.renderer,this.scene,piece)
     this.piece=piece
+    if(piece.character)this.scene.add(piece.lights)
+    else{
+     this.light??=new LightStage(this.lightweight)
+     this.light.direct(this.renderer,this.scene,piece)
+    }
    }
    this.failed=false
    this.owner.connected(piece)
@@ -164,6 +188,18 @@ export class Display {
   this.owner=null
   this.canvas.hidden=true
   resetWire(this.piece)
+  if(this.pending?.index?.prepare){
+   this.pending.controller.abort()
+   this.pending=null
+  }
+  if(this.piece?.character){
+   this.scene.clear()
+   this.piece.destroy()
+   this.piece=null
+   this.renderer?.renderLists.dispose()
+  }
+  // Do not let a detached character's prepare function retain its frame.
+  if(this.index?.prepare)this.index=null
   if(this.canvas.parentNode!==this.stage)this.stage.prepend(this.canvas)
   this.canvas.tabIndex=0
   this.canvas.removeAttribute('aria-hidden')
@@ -181,12 +217,14 @@ export class Display {
    const gl=this.renderer.getContext()
    if(gl.isContextLost()){this.lost();return false}
    const {group,root,ripple}=this.piece
-   this.piece.time.value=time
-   if(ripple)ripple.age.value=age
-   this.light.tilt(pitch)
+   if(!this.piece.character){
+    this.piece.time.value=time
+    if(ripple)ripple.age.value=age
+    this.light.tilt(pitch)
+   }
    group.rotation.set(pitch,yaw,0,'XYZ')
    group.updateMatrixWorld(true)
-   root.value.copy(group.matrixWorld).invert()
+   if(root)root.value.copy(group.matrixWorld).invert()
    this.renderer.render(this.scene,camera)
    if(gl.isContextLost()){this.lost();return false}
    this.canvas.hidden=false

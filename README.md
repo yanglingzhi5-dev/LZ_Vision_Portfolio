@@ -4,7 +4,9 @@
 
 [![Lingzhi Yang’s portfolio with a miniature valley in a celadon bowl](static/social.jpg)](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/)
 
-Select a discipline to change the model. The framed button opens the corresponding section. Game Design appears first on a new visit. [About](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/#about) includes a portrait, background, influences, skills and creative philosophy. Projects, Résumé, Contact and the six project sections are reserved for future work.
+Select a discipline to change the model. The framed button opens the corresponding section. Game Design appears first on a new visit. [About](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/#about) includes a portrait, background, influences, skills and creative philosophy. Open [Characters & Props](https://yanglingzhi5-dev.github.io/LZ_Vision_Portfolio/#work/characters-and-props) to explore 15 characters from Peach Blossom Spring. The other five disciplines and the Projects, Résumé and Contact landing pages are reserved for future work.
+
+Select a portrait to view the character in 3D. Lin Zhou has two outfits. Use the arrows to visit adjacent characters and return to Characters & Props to resume browsing. Character pages include original game or cinematic stills, prop studies and, for selected roles, clips, model comparisons and technical views.
 
 ## Explore
 
@@ -20,13 +22,14 @@ If 3D is interrupted, a still preview appears while the site reconnects. Select 
 
 Run `npm ci`, `npm run build` and `npm start` with Node.js 20 or newer. Open [the local site](http://127.0.0.1:4173/). GitHub Pages serves the repository root. Commit rebuilt copies of `static/vision.js` and `static/intro.js` alongside changes to their sources. Run `npm run portable` to create a self-contained offline copy.
 
+- `src/roster.js` defines the cabinet order and study content. `src/cast.js` renders the cabinet and detail pages. `src/character.js` loads one model at a time, disposing of its mesh data and textures on exit.
 - `src/content.js` defines the six models, camera angles, labels and URL slugs.
 - `src/main.js` manages selection and routes. The empty content area has a `data-section` attribute for each future page.
 - `src/about.js` measures the space below each heading to keep the scroll path clear of text. `src/fish.js` animates the goldfish, its fins, the splash and the receding ripples on a small canvas.
 - `src/porcelain.js` draws the cobalt landscape on the Interaction Design and Storyboards brush holders. The rim and inner wall stay white.
 - `src/garden.js` frames the valley for the closing scene. Its sketch, wireframe and colour print under `static/about/` match the camera. The print stays visible until a live frame is ready. Reduced motion shows the completed landscape and skips the fish animation.
 - `src/intro.js` controls the original LZ Vision film. Its small-screen version retains the full frame.
-- `src/display.js` shares one WebGL canvas, renderer and lighting setup across Home and About. It caches two models on coarse pointers and three elsewhere. Losing the context hides the damaged canvas. The display accepts a browser restore or retries with a smaller drawing buffer and a new surface.
+- `src/display.js` shares one WebGL canvas, renderer and lighting setup across Home, About and Characters & Props. It caches two models on coarse pointers and three elsewhere. Losing the context hides the damaged canvas. The display accepts a browser restore or retries with a smaller drawing buffer and a new surface.
 - `src/space.js` and `src/light.js` draw the Blender models with Three.js, vertex colours, procedural shading and contact shadows. Only the selected model loads on entry. Wireframe geometry is released on exit. Home animation stops off the home page and in hidden tabs.
 - `static/img/` contains stills captured from the 3D viewer for devices without WebGL 2. `node src/audit.mjs` checks all six GLB exports and their matching previews.
 
