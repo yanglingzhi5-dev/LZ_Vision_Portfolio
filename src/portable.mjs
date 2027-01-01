@@ -5,7 +5,7 @@ import './build.mjs'
 
 const types={'.svg':'image/svg+xml','.webp':'image/webp','.mp4':'video/mp4','.glb':'model/gltf-binary','.woff2':'font/woff2'}
 const files={}
-for(const dir of ['img','about','models','type','cast/studio','cast/tech','cast/media','cast/models','']){
+for(const dir of ['img','about','models','type','cast/studio','cast/tech','cast/media','cast/models','env/media','env/houses','env/models','env/compare','env/narrow','']){
   const base=dir?dir+'/':''
   for(const entry of await readdir('static/'+base)){
     const type=types[extname(entry)]

@@ -4,10 +4,15 @@ import {wireframe,resetWire,release} from './space.js'
 
 // A puppet consists of rigid nested pivots. Keep the original transforms and
 // vertex colour, and use the same texture for all parts of each material.
-function prepare(obj,id){
+function prepare(obj,id,house){
  const group=new T.Group(),lights=new T.Group()
  const box=new T.Box3().setFromObject(obj,true)
  const size=box.getSize(new T.Vector3())
+ if(house){
+  // Keep full-size Blender exports inside the shared orthographic camera.
+  obj.scale.multiplyScalar(2/Math.max(size.x,size.y,size.z))
+  box.setFromObject(obj,true).getSize(size)
+ }
  obj.position.sub(box.getCenter(new T.Vector3()))
  group.add(obj)
  const key=new T.DirectionalLight(0xfff6eb,2.12)
@@ -15,11 +20,12 @@ function prepare(obj,id){
  const rim=new T.DirectionalLight(0xffebdf,2.1)
  rim.position.set(2,3,-3)
  const fill=new T.HemisphereLight(0xfffaff,0xf2e4de,1.38)
+ if(house){key.intensity*=1.09;fill.intensity*=1.09}
  lights.add(key,fill,rim)
  const textures=new Set()
  obj.traverse(o=>{
   if(!o.isMesh)return
-  if(o.material.map)textures.add(o.material.map)
+  for(const prop of Object.values(o.material))if(prop?.isTexture)textures.add(prop)
  })
  function joint(name){
   const node=obj.getObjectByName(name)
@@ -71,10 +77,10 @@ export class Character {
   this.actions=frame.querySelector('.cast-actions')
   this.camera=new T.OrthographicCamera(-1,1,1,-1,.1,25)
   this.camera.position.z=6
-  this.paused=matchMedia('(prefers-reduced-motion:reduce)').matches
+  this.paused=entry.house||matchMedia('(prefers-reduced-motion:reduce)').matches
   this.reset()
   this.listen()
-  this.updateButton('motion',this.paused)
+  if(!entry.house)this.updateButton('motion',this.paused)
   this.resize=new ResizeObserver(()=>this.fit())
   this.resize.observe(this.viewport)
   this.observer=new IntersectionObserver(([e])=>{
@@ -97,7 +103,8 @@ export class Character {
   this.ready(false)
   for(const b of this.frame.querySelectorAll('[data-outfit]'))b.setAttribute('aria-pressed',b.dataset.outfit===id)
   // Rapid paging should only start a download for the final selection.
-  this.display.start(this,{file:'cast/models/'+id,prepare:obj=>prepare(obj,id)},90)
+  const house=!!this.entry.house
+  this.display.start(this,{file:(house?'env/models/':'cast/models/')+id,prepare:obj=>prepare(obj,id,house)},90)
  }
  get active(){return this.display.owner===this&&!this.abort.signal.aborted}
  ready(ok){
@@ -135,7 +142,9 @@ export class Character {
   if(!w||!h)return
   this.display.resize(w,h)
   const d=this.piece.size
-  this.span=this.entry.id==='child'
+  this.span=this.entry.house
+   ?Math.max((d.y+.45*d.z)/.89,Math.hypot(d.x,d.z)*h/(w*.9))
+   :this.entry.id==='child'
    ?Math.max(d.y+.6*d.z,Math.hypot(d.x,d.z)*h/(w*.9))
    :Math.max(d.y/.882,d.x*h/(w*.88))
   this.aspect=w/h
@@ -162,7 +171,7 @@ export class Character {
   const shade=this.shadow.style
   shade.top=(50+(this.dy-ground)*100/h)+'%'
   shade.left=(50-this.dx*100/w)+'%'
-  if(this.entry.id==='child'){
+  if(this.entry.id==='child'||this.entry.house){
    // The bed touches the ground in four places. Project its footprint
    // through the same yaw, pitch and orthographic zoom as the model.
    const {x,z}=this.piece.size
@@ -176,7 +185,7 @@ export class Character {
    shade.width=(.54*this.piece.size.y*100/w)+'%'
    shade.opacity=String(Math.max(0,1-1.9*Math.abs(this.pitch-.07)))
   }
-  this.piece.pose(this.clock)
+  if(!this.entry.house)this.piece.pose(this.clock)
   this.display.render(this,c,0,this.pitch,this.yaw)
  }
  invalidate(){
@@ -292,7 +301,7 @@ export class Character {
    pointers.set(e.pointerId,e)
    const dx=e.clientX-prev.clientX,dy=e.clientY-prev.clientY
    const unit=1/el.clientHeight
-   if(pointers.size>1||e.shiftKey||this.zoom>1&&e.pointerType==='touch'&&!this.modal){
+   if(pointers.size>1||e.shiftKey||this.zoom>1&&e.pointerType==='touch'&&!this.modal&&!this.entry.house){
     let pan=this.span*unit/this.zoom
     if(pointers.size>1){
      const q=[...pointers.values()].find(p=>p.pointerId!==e.pointerId)
@@ -303,7 +312,7 @@ export class Character {
     this.dx-=dx*pan;this.dy+=dy*pan
    }else{
     this.yaw+=dx*unit*5.5
-    if(e.pointerType!=='touch'||this.modal)this.pitch=clamp(this.pitch+dy*unit*3.6,-1.46,1.46)
+    if(e.pointerType!=='touch'||this.modal||this.entry.house)this.pitch=clamp(this.pitch+dy*unit*3.6,-1.46,1.46)
    }
    this.invalidate()
   })

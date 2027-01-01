@@ -8,6 +8,7 @@ const stage=document.getElementById('world')
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 const visit='lz-vision:opening:2'
 function eligible(){
+ if(window.LZ_LOCAL_MODEL)return false
  if(!film.showModal||!video.canPlayType('video/mp4'))return false
  try{if(sessionStorage.getItem(visit))return false}catch{if(performance.getEntriesByType('navigation')[0]?.type==='reload')return false}
  return !reduced.matches&&!navigator.connection?.saveData&&new URLSearchParams(location.search).get('intro')!=='skip'

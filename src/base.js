@@ -5,11 +5,16 @@ import {asset} from "./content.js"
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 async function sceneFile(key,controller=new AbortController()){
- const deadline=setTimeout(()=>controller.abort(),key.startsWith('cast/')?45000:20000)
+ const url=key.includes('/')?key:'models/'+key
+ const deadline=setTimeout(()=>controller.abort(),key.includes('/')?45000:20000)
  try{
-  const res=await fetch(asset((key.startsWith('cast/')?key:'models/'+key)+'.glb'),{signal:controller.signal})
-  if(!res.ok)throw Error('The object is unavailable ('+res.status+').')
-  const bytes=await res.arrayBuffer()
+  let bytes
+  if(window.LZ_LOCAL_MODEL)bytes=await window.LZ_LOCAL_MODEL(url,controller.signal)
+  else{
+   const res=await fetch(asset(url+'.glb'),{signal:controller.signal})
+   if(!res.ok)throw Error('The object is unavailable ('+res.status+').')
+   bytes=await res.arrayBuffer()
+  }
   clearTimeout(deadline)
   if(controller.signal.aborted)throw new Error('Cancelled model request')
   const {scene}=await loader.parseAsync(bytes,"")
