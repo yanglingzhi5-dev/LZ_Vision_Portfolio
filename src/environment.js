@@ -1,3 +1,4 @@
+import {films} from './films.js'
 import {asset} from './content.js'
 import {Character} from './character.js'
 
@@ -45,14 +46,6 @@ const image=(src,alt,priority=false)=>`<img alt="${alt}" src="${src}" decoding="
 const still=(src,alt)=>`<button class="e-still" data-zoom aria-label="Enlarge · ${alt}">${image(src,alt)}${icon('expand')}</button>`
 const heading=(name,aside='')=>`<div class="e-head"><h2>${name}</h2>${aside}</div>`
 const tab=(name,key,index,selected=0)=>`<button data-${key}="${index}" aria-pressed="${selected===index}">${name}</button>`
-const props=[
- ['boat','Fir boat',1.12,.46,'landing','I kept the gunwales low so you can see the ribs and fishing gear from the bank.'],
- ['creel','Willow creel',-.52,.29,'bank','The woven body narrows at the mouth. On the fisherman’s back, its rounded profile breaks up the straight line of the straps.'],
- ['sofa','Two-seat sofa',-.42,.29,'view4','The throw and a single cushion give the two halves of the sofa different silhouettes.'],
- ['crates','Moving boxes',.38,.36,'packing','One lid folds in while the next stays open. In the morning light those edges cast thin shadows across the cardboard.'],
- ['seat','Bentwood chair',2.52,.24,'rows','The curved backrest repeats down the aisle. The narrow supports leave a gap between the seat and the back.'],
- ['clock','Wall clock',3.0,.12,'hour','I set the hands to 10:36. The minute marks only need to hold up for the brief close-up that opens the scene.']
-]
 const studies=[
  {
   film:'creek',hero:'approach',alt:'The fisherman rows between flowering peach trees.',
@@ -103,17 +96,17 @@ function sequence(items){
  return `<div class="e-traces">${items.map(([src,title,text])=>`<article>${still(media(src),title)}<h3>${title}</h3><p>${text}</p></article>`).join('')}</div>`
 }
 function detail(i){
- const item=studies[i-2],offset=2*(i-2)
+ const item=studies[i-2]
  return `<div class="e-breadcrumb">${back}<span>${num(i+1)} <span>/</span> 05</span></div>
  <div class="e-title"><h1 tabindex="-1">${item.title}</h1><p>${item.line}</p></div>
- <button class="e-hero e-${item.film}" data-film="${item.film}" aria-label="Play ${scenes[i][0]} in game">${image(media(item.hero),item.alt,true)}<span>${icon('play')}</span></button>
- <section>${heading(item.section)}${sequence(item.frames)}</section>
- <section>${heading('Prop studies','<span>Select a model to explore in 3D</span>')}
- <div class="e-duo">${props.slice(offset,offset+2).map(([id,name],j)=>`<button class="e-prop" data-prop="${offset+j}">${image(media('model-'+id),'')}<span>${icon('mesh')}${name} ${arrow}</span></button>`).join('')}</div></section>
- <section>${heading('Technical Breakdown')}
- <div class="e-tech" data-study-id="${i-2}"><div data-frame>${still(media(item.tabs[0][1]),item.tabs[0][0])}</div>
+ ${feature(i,media(item.hero),item.alt)}
+ <section>${heading('Process · '+item.section)}${sequence(item.frames)}</section>
+ ${gallery()}
+  <section>${heading('Technical Breakdown')}
+ <div class="e-tech" data-study-id="${i-2}"><div data-frame>${i===4?officeMap():still(media(item.tabs[0][1]),item.tabs[0][0])}</div>
  <div><h3>${item.technical}</h3><div class="e-switch" role="group" aria-label="Scene detail">${item.tabs.map(([name],j)=>tab(name,'frame-tab',j)).join('')}</div>
- <p aria-live="polite">${item.tabs[0][2]}</p></div></div></section>`+end(i)
+ <p aria-live="polite">${item.tabs[0][2]}</p>${i===4?workstation():''}</div></div>
+ ${i===2?stoneStudy():''}</section>`+end(i)
 }
 function catalogue(){
  return `<div class="e-heading"><div><h1 tabindex="-1">Environment <em>Art</em></h1><p>Peach Blossom Spring</p></div>
@@ -142,26 +135,24 @@ function end(i){
 const footer=`<footer class="e-footer"><span>Lingzhi Yang</span><button data-top>Back to top ${arrow}</button></footer>`
 function village(){
  return intro(false)+`
- <button class="e-hero" data-film="village" aria-label="Play the village walkthrough">
- ${image(media('village'),'The creek wraps around a square shaded by a flowering peach tree.',true)}
- <span>${icon('play')}</span></button>
- <section>${heading('Seven Houses','<span>Select a house to explore in 3D</span>')}
- <div class="e-houses">${houses.map(([name],i)=>`<button data-house="${i}" aria-label="Explore ${name} in 3D">${image(house('h'+(i+1)),'')}<span>${name}</span></button>`).join('')}</div></section>
- <section>${heading('Process · Finding the square')}
+ ${feature(0,media('village'),'The creek wraps around a square shaded by a flowering peach tree.')}
+  <section>${heading('Process · Finding the square')}
  <div class="e-process e-steps"><div class="e-switch" role="group" aria-label="Village construction">${['Terrain','Buildings','In game'].map((s,i)=>tab(s,'plan',i)).join('')}</div>
  <div data-plan-notes aria-live="polite">${planNotes(0)}</div>
  <div class="e-layout" data-plan-image>${still(media(plans[0][0]),plans[0][1])}</div></div></section>
-  <section>${heading('Fitting the workshop into the lane')}
+ ${residences('V')}
+ <section>${heading('Fitting the workshop into the lane')}
  <div class="e-duo"><figure>${still(media('shopstudy'),'The carpenter’s workshop in Blender')}<figcaption>I had a 7.7 × 7 m plot. I put the enclosed room on one side and left the workbench under an open bay so the carpenter could be seen from the lane.</figcaption></figure>
  <figure>${still(pair(2,false),'The workshop entrance from the lane in Unity')}<figcaption>Once the roof was in place, I adjusted the entrance steps and the nearby trees. From the path, I wanted a clear view between the posts before the player reached the bench.</figcaption></figure></div></section>
  <section>${heading('From daylight to lantern light')}
  <div class="e-duo"><figure>${still(media('square'),'The village square in daylight')}<figcaption>The tree marks the centre of the square.</figcaption></figure>
  <figure>${still(media('feast'),'The lanterns over the village feast')}<figcaption>At night, the lanterns draw attention to the table.</figcaption></figure></div></section>
+ ${gallery()}
  <section>${heading('Technical Breakdown')}
  <div class="e-tech"><div class="e-study">${still(house('workshop-rendered'),'Carpenter’s Workshop · Materials')}</div>
  <div><h3>Carpenter’s Workshop</h3>
  <div class="e-switch" role="group" aria-label="Workshop breakdown">${views.map((v,i)=>tab(v[1],'study',i)).join('')}</div>
- <p aria-live="polite">${views[0][2]}</p><button class="e-text" data-house="3">${icon('mesh')}Explore in 3D ${arrow}</button></div></div></section>`+end(0)
+ <p aria-live="polite">${views[0][2]}</p><button class="e-text" data-house="3">${icon('mesh')}Explore in 3D ${arrow}</button></div></div>${stoneStudy()}</section>`+end(0)
 }
 function split(key='dawn',label='View from the bridge'){
  return `<div class="e-compare" style="--split:50%"><div class="e-pair">
@@ -172,18 +163,22 @@ function split(key='dawn',label='View from the bridge'){
 const locations=[['dawn','Bridge'],[1,'Aerial'],[2,'Workshop'],[3,'Clinic'],[4,'Guesthouse']]
 function ruins(){
  return intro(true)+`
+ ${feature(1,media('entry'),'Lin Zhou returns to the ruined village.')}
+ <section>${heading('Then &amp; Now','<span>Drag to compare</span>')}
  ${split()}
  <div class="e-compare-bar"><button data-reveal="100"><span>Then</span></button>${play('time','Watch Then &amp; Now')}<button data-reveal="0"><span>Now</span></button></div>
  <div class="e-switch e-places" role="group" aria-label="Comparison location">${locations.map(([,s],i)=>tab(s,'location',i)).join('')}</div>
-  <p class="e-notice" role="status" hidden>Couldn’t load both images. Select the location to retry.</p>
+  <p class="e-notice" role="status" hidden>Couldn’t load both images. Select the location to retry.</p></section>
  <section>${heading('Process · Returning to the village')}
  ${sequence([
   ['entry','01 · Keep the landmark','I wanted Lin Zhou to recognise the square before he reached it. I kept the bend in the path, the first crossing and the peach tree lined up in both periods.'],
   ['stones','02 · Break a familiar route','At the south bridge I took out the middle span. I kept both ends visible from the bank, so the player can see exactly where the old route used to go.'],
   ['beam','03 · Bring the damage closer','A broken roof reads from a distance. At ground level I needed a different clue. I laid a charred beam outside the workshop where the player’s light could catch its edges.']
  ])}</section>
+ ${residences('R')}
  <section>${heading('What stayed behind')}
  <div class="e-traces">${traces.map(([id,name,caption],i)=>`<article><button class="e-still" data-trace="${i}" aria-label="Compare ${name} then and now">${image(pair(id,true),name)}${icon('expand')}</button><h3>${name}</h3><p>${caption}</p></article>`).join('')}</div></section>
+ ${gallery()}
  <section>${heading('Under the rafters')}
  <div class="e-process"><div><h3>Reading the workbench</h3>
  <p>The posts still frame the bay where the carpenter worked. Inside, I kept his tools together on the bench. Lin Zhou’s light picks them out one at a time as he turns towards the wall.</p>
@@ -199,23 +194,95 @@ function ruins(){
  <button class="e-text" data-house="5" data-ruined>${icon('mesh')}Inspect the clinic ${arrow}</button></div>
  ${still(media('night'),'Overhead view of the ruined village at night')}</div></section>`+end(1)
 }
-function inspect(i,now,prop){
- const [name,,,,description]=prop?[prop[1],,,,prop[5]]:houses[i],id='h'+(i+1)
- return `<div class="e-inspect"><h2>${name}</h2>
- <div class="e-toolbar"><div class="e-switch" role="group" aria-label="View mode">${tab('3D model','mode',0)}${tab('In game','mode',1)}</div>
- ${prop?'':`<div class="e-switch" role="group" aria-label="Period"><button data-outfit="${id}" aria-pressed="${!now}">Then</button><button data-outfit="${id}-ruin" aria-pressed="${now}">Now</button></div>`}</div>
- <div class="puppet"><span class="c-shadow"></span><span role="status" class="cast-status">Loading 3D…</span></div>
+const filmKeys=['village','ruins','creek','apartment','office']
+const clock=t=>Math.floor(t/60)+':'+num(t%60)
+function chapters(key,current=-1){
+ const items=films[key]
+ if(!items||items.length<2)return ''
+ const total=items.reduce((s,c)=>s+c.duration,0)
+ return `<div class="e-chapters" role="group" aria-label="Play from a chapter"><span>${icon('play')} ${clock(Math.round(total))}</span>
+ <div>${items.map(({name},i)=>`<button data-film="${key}" data-chapter="${i}" ${current===i?'aria-current="true"':''}><i>${num(i+1)}</i>${name}</button>`).join('')}</div></div>`
+}
+function feature(i,src,alt){
+ const key=filmKeys[i]
+ return `<button class="e-hero e-${key}" data-film="${key}" aria-label="Play ${scenes[i][0]} in game">${image(src,alt,true)}<span>${icon('play')}</span></button>${chapters(key)}`
+}
+const codes='VRCAO'
+const linked={
+ V:[[10,16,17,18,19],[20,21,22],[23,24,25],[9,26,27,38],[11,28,29],[13,30,31],[15,32,33,34]],
+ R:[[9,16],[17,18],[19,12],[11,20,25,29],[10,21],[22],[15,23]]
+}
+const building=id=>'VR'.includes(id[0])&&+id.slice(1)<8
+const titleOf=id=>building(id)?houses[+id.slice(1)-1][0]:library.data[id].name
+const preview=id=>url('previews/'+id+'.webp')
+const pairs={V08:'R08',R08:'V08',V10:'R09',R09:'V10',V15:'R15',R15:'V15'}
+function residences(k){
+ return `<section>${heading(k==='R'?'Seven Houses in Ruins':'Seven Houses','<span>Select a house to explore in 3D</span>')}
+ <div class="e-houses">${houses.map(([name],i)=>`<button data-id="${k+num(i+1)}" aria-label="Explore ${name} in 3D">${image(preview(k+num(i+1)),'')}<span>${name}</span></button>`).join('')}</div></section>`
+}
+let library,pending
+async function requestLibrary(){
+ if(!pending){
+  const controller=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),18000)
+  pending=fetch(url('library.json'),{signal:controller.signal}).then(r=>{
+  if(!r.ok)throw Error()
+  return r.json()
+ }).then(value=>{library=value}).catch(err=>{pending=null;throw err}).finally(()=>clearTimeout(timeout))
+ }
+ return pending
+}
+function gallery(){
+ return `<section class="e-library">${heading('Props &amp; Assets','<span>Loading collection…</span>')}</section>`
+}
+function tile(id,active=false){
+ const a=library.data[id],name=titleOf(id)
+ const pic=a.models?image(preview(id),''):`<span class="e-crop" style="background-image:url('${preview(id[0])}');background-position:${a.pos.join('% ')}%"></span>`
+ return `<button data-id="${id}" class="e-item ${a.models?'e-object':''}" ${active?'aria-current="true"':''} aria-label="${name} · ${a.models?'3D model':a.studio?'Model study':'In game'}">
+ <span class="e-thumb">${pic}</span><span>${icon(a.models?'mesh':'expand')}${name}</span></button>`
+}
+function stones(i=0){
+ const counts=library.lod[i]
+ return `<div class="e-head"><h3>Stone library</h3><label>Study <select data-rock aria-label="Choose stone">${library.lod.map((_,j)=>`<option value="${j}"${j===i?' selected':''}>${num(j+1)} / ${library.lod.length}</option>`).join('')}</select></label></div>
+ <div class="e-levels">${image(preview('rock'+i),'The same stone at three levels of detail')}
+ ${counts.map((n,j)=>`<div><strong>LOD ${j}</strong><span>${n.toLocaleString('en-US')} triangles</span></div>`).join('')}</div>
+ <p>From the bank, a chip in the stone catches the light. Across the creek, only the outline matters. The last mesh keeps ${(100*counts[2]/counts[0]).toFixed(1)}% of the triangles in the first.</p>`
+}
+function stoneStudy(){
+ return '<div class="e-rocks"></div>'
+}
+function inspect(){
+ return `<div class="e-inspect">
+ <h2></h2><div class="e-toolbar"></div>
+ <div class="e-stage">
+ <div class="puppet"><span class="c-shadow"></span><span role="status" class="cast-status"></span></div>
  <div class="e-onsite" hidden></div>
+ <button data-step="-1" aria-label="Previous item">${arrow}</button><button data-step="1" aria-label="Next item">${arrow}</button>
+ </div>
+ <div class="e-variants"></div>
  <div class="cast-actions">
  <button data-act="less" aria-label="Zoom out">−</button>
  <button data-act="more" aria-label="Zoom in">+</button>
  <button data-act="wire" aria-label="Wireframe">${icon('mesh')}<span>Wireframe</span></button>
  <button data-act="reset" aria-label="Reset view">${icon('reset')}<span>Reset</span></button></div>
  <p id="cast-guide"><span>Drag to rotate · Scroll or pinch to zoom · Shift + drag to pan</span><span>Drag to rotate · Pinch to zoom · Two fingers to pan</span></p>
- <p class="e-description" hidden>${description}</p></div>`
+ <p aria-live="polite" class="e-description"></p>
+ <div class="e-rail"></div></div>`
+}
+
+
+const deskItems=[['O03','Workstation',74,82],['O04','Keyboard',52,74],['O06','Desk lamp',78,41],['O05','Phone',41,59]]
+function officeMap(){
+ return `<div class="e-map">${still(media('view5'),'Workstation')}
+ ${deskItems.map(([id,name,x,y],i)=>`<button data-id="${id}" aria-label="Explore ${name} in 3D" style="left:${x}%;top:${y}%">${i+1}</button>`).join('')}</div>`
+}
+function workstation(){
+ return `<div class="e-desk"><div class="e-switch" role="group" aria-label="Open a desk model">
+ ${deskItems.map(([id,n],i)=>`<button data-id="${id}"><b>${num(i+1)}</b>${n} ${icon('mesh')}</button>`).join('')}</div></div>`
 }
 function unload(video){
  if(!video)return
+ video.onerror=video.onended=video.onplaying=null
  video.pause()
  video.removeAttribute('src')
  video.load()
@@ -238,6 +305,14 @@ export class Environment{
   this.el=area
   this.display=display
   area.addEventListener('click',e=>this.click(e))
+  area.addEventListener('change',e=>{
+   const sel=e.target
+   if(sel.matches('[data-rock]')){
+    const section=sel.closest('.e-rocks')
+    section.innerHTML=stones(+sel.value)
+    section.querySelector('select').focus({preventScroll:true})
+   }
+  })
   area.addEventListener('input',e=>{
    if(e.target.type!=='range')return
    const n=+e.target.value
@@ -264,7 +339,7 @@ export class Environment{
   const restore=this.list&&this.fromCase?this.lastScroll:0
   this.fromCase=!!key
   window.scrollTo(0,restore||0)
-  if(!this.list)return
+  if(!this.list){this.scene=codes[i];this.populate();return}
   for(const card of this.el.querySelectorAll('.e-card')){
    card.addEventListener('pointerenter',e=>{
     if(e.pointerType!=='mouse'||reduce.matches||navigator.connection?.saveData||this.dialog)return
@@ -322,6 +397,7 @@ export class Environment{
   return dialog
  }
  close(){
+  this.ticket=null
   const dialog=this.dialog
   if(!dialog)return
   this.model?.dispose()
@@ -332,38 +408,154 @@ export class Environment{
   this.dialog=null
   document.body.classList.remove('e-locked')
  }
- film(key){
-  const name={village:'The Village',reel:'Environment Reel',time:'Then & Now'}[key]||scenes[studies.findIndex(s=>s.film===key)+2][0]
-  const film=this.open('cinema',name,`<video controls playsinline aria-label="${name}"></video><p role="status" hidden></p>`)
-  const video=film.querySelector('video')
+film(key,index=0){
+  const list=films[key]||[{name:'Then & Now'}]
+  const name=key==='time'?'Then & Now':key==='reel'?'Environment Reel':scenes[filmKeys.indexOf(key)][0]
+  const box=this.dialog?.classList.contains('e-cinema')?this.dialog:this.open('cinema',name,
+   `<video controls playsinline aria-label="${name}"></video><p role="status" hidden></p><div class="e-seek"></div>`)
+  const video=box.querySelector('video'),p=box.querySelector('p')
+  const item=list[index]
+  box.querySelector('.e-seek').innerHTML=chapters(key,index)
+  const current=box.querySelector('[aria-current]')
+  if(current)current.parentNode.scrollLeft=current.offsetLeft-current.parentNode.offsetLeft-12
+  p.hidden=true
+  video.setAttribute('aria-label',name+' · '+item.name)
   video.onerror=()=>{
-   if(!video.hasAttribute('src'))return
-   const p=film.querySelector('p')
+   if(!box.isConnected||!video.hasAttribute('src'))return
    p.hidden=false
-   p.textContent='This film could not load. Close the player and try again.'
+   p.innerHTML=`Couldn’t play this chapter. <button data-film="${key}" data-chapter="${index}">Try again</button>`
   }
-  video.src=url(key==='time'?'compare/time.mp4':'media/'+key+'.mp4')
+  video.onended=()=>{if(box.isConnected&&list[index+1])this.film(key,index+1)}
+  video.src=url(item.file?'films/'+(narrow()&&item.mobile||item.file):'compare/time.mp4')
   video.play().catch(()=>{})
  }
- showHouse(){
-  const frame=this.dialog.querySelector('.e-inspect')
-  const prop=this.prop
-  const [name,x,y,n]=prop?prop.slice(1):houses[this.houseIndex]
-  const onSite=this.onsite
-  for(const el of frame.querySelectorAll('.puppet,.cast-actions,#cast-guide'))el.hidden=onSite
-  const field=frame.querySelector('.e-onsite')
-  field.hidden=frame.querySelector('.e-description').hidden=!onSite
-  if(onSite){
-   this.model?.dispose()
-   this.model=null
-   field.innerHTML=prop?image(media(n),name,true):image(pair(n,this.now),name+(this.now?' · Now':' · Then'),true)
-  }else{
-   field.replaceChildren()
-   frame.querySelector('.cast-status').textContent='Loading 3D…'
-   this.model=new Character(frame,prop?{house:true,prop:true,id:prop[0],name,yaw:x,pitch:y}:{house:true,id:'h'+(this.houseIndex+1)+(this.now?'-ruin':''),name,
-    yaw:-Math.atan2(x,19),pitch:Math.atan2(y,Math.hypot(x,19))},this.display)
+ async populate(){
+  const node=this.el.querySelector('.e-library')
+  try{await requestLibrary()}catch{
+   if(node.isConnected)node.innerHTML=heading('Props &amp; Assets')+'<button class="e-text" data-reload>Collection unavailable · Try again</button>'
+   return
   }
+  if(!node.isConnected)return
+  const items=this.items=Object.keys(library.data).filter(id=>!building(id)&&id[0]===this.scene)
+  const cats=this.categories=['All',...new Set(items.map(id=>library.data[id].cat))]
+  node.innerHTML=heading('Props &amp; Assets',`<span>${items.length} studies · ${items.filter(id=>library.data[id].models).length} interactive</span>`)+`
+   <div class="e-switch e-filter" role="group" aria-label="Filter assets">${cats.map((cat,i)=>tab(cat,'cat',i)).join('')}</div>
+   <div class="e-grid"></div><div class="e-pages"><span role="status"></span><button data-more>Show more ${arrow}</button></div>`
+  this.filter(0)
+  const rocks=this.el.querySelector('.e-rocks')
+  if(rocks)rocks.innerHTML=stones()
  }
+ filter(cat){
+  this.filtered=this.items.filter(id=>!cat||library.data[id].cat===this.categories[cat])
+  this.shown=0
+  this.el.querySelector('.e-grid').replaceChildren()
+  this.more()
+ }
+ more(){
+  const list=this.filtered,grid=this.el.querySelector('.e-grid'),pages=this.el.querySelector('.e-pages')
+  const next=compact.matches?(this.shown?8:4):(this.shown?12:8)
+  const slice=list.slice(this.shown,this.shown+next)
+  grid.insertAdjacentHTML('beforeend',slice.map(id=>tile(id)).join(''))
+  if(this.shown){
+   const first=grid.children[this.shown]
+   first.focus({preventScroll:true})
+   if(first.getBoundingClientRect().top<0)first.scrollIntoView({block:'start'})
+  }
+  this.shown+=slice.length
+  pages.hidden=list.length<=slice.length
+  pages.querySelector('button').hidden=this.shown===list.length
+  pages.querySelector('span').textContent=this.shown+' of '+list.length
+ }
+ async view(id){
+  if(!library){
+   const serial=this.ticket={}
+   try{await requestLibrary()}catch{
+    if(this.ticket===serial)this.open('memory','Collection unavailable',`<p>Collection unavailable.</p><button class="e-text" data-id="${id}">Try again</button>`)
+    return
+   }
+   if(this.ticket!==serial)return
+  }
+  const fresh=!this.dialog?.classList.contains('e-model')
+  if(fresh){
+   this.open('model',titleOf(id),inspect())
+   this.room=null
+   this.order=building(id)?houses.map((_,i)=>id[0]+num(i+1)):this.filtered?.includes(id)?this.filtered:[id]
+  }
+  this.show(id,library.data[id].models?0:1)
+ }
+ show(id,mode,variant=0,keep=false){
+  const a=library.data[id],isHome=building(id),west=id==='V08'&&variant===1,name=west?'West Bridge':titleOf(id),now=id[0]==='R'
+  const home=isHome?id:this.room
+  const model=a.models?.[variant]
+  const target=isHome?(now?'V':'R')+id.slice(1):!west&&pairs[id]
+  const old=this.model
+  old?.dispose()
+  this.model=null
+  this.selection=id
+  this.mode=mode
+  this.variant=variant
+  const box=this.dialog,frame=box.querySelector('.e-inspect'),field=frame.querySelector('.e-onsite')
+  const prior=document.activeElement
+  const focus=prior?.closest('.e-toolbar,.e-variants')&&prior.tagName==='BUTTON'
+  const focusKey=focus&&Object.keys(prior.dataset)[0]
+  const onsite=mode===1
+  box.setAttribute('aria-label',name)
+  box.scrollTop=0
+  frame.classList.remove('is-ready')
+  frame.querySelector('h2').innerHTML=home&&!isHome?`<button data-return>${titleOf(home)}</button> <span> / </span>${name}`:name
+  const imgMode=a.studio?'Model study':'In game'
+  const modes=isHome?['3D model','In game','Interior props']:a.models?['3D model',...(a.photo&&!west?[imgMode]:[])]:[]
+  const toolbar=frame.querySelector('.e-toolbar')
+  toolbar.innerHTML=`<div class="e-switch" role="group" aria-label="View mode">${modes.map((s,i)=>tab(s,'mode',i,mode)).join('')}</div>
+   ${target?`<div class="e-switch" role="group" aria-label="Period">${tab('Then','period',0,+now)}${tab('Now','period',1,+now)}</div>`:''}`
+  toolbar.hidden=modes.length<=1&&!target
+  const variants=frame.querySelector('.e-variants')
+  variants.innerHTML=!onsite&&a.models.length>1?`<div class="e-switch" role="group" aria-label="Model variants">${a.models.map((m,i)=>tab(m.label,'variant',i,variant)).join('')}</div>`:''
+  for(const el of frame.querySelectorAll('.puppet,.cast-actions,#cast-guide'))el.hidden=onsite
+  for(const el of frame.querySelectorAll('[data-step]'))el.hidden=this.order.length<2
+  field.hidden=!onsite
+  const info=frame.querySelector('.e-description')
+  field.replaceChildren()
+  if(onsite){
+   const [, , ,n,notes]=isHome?houses[+id.slice(1)-1]:[]
+   field.innerHTML=image(isHome?pair(n,now):url(a.photo),name,true)
+   field.firstChild.onerror=()=>{
+    if(field.firstChild?.tagName==='IMG'&&field.firstChild.complete&&!field.firstChild.naturalWidth)
+     field.innerHTML='<button data-retry-still>Image unavailable · Try again</button>'
+   }
+   info.textContent=isHome?notes:(!a.models?imgMode+' · ':'')+a.caption
+  }else{
+   const {vertices,triangles,materials}=model
+   info.textContent=`Web model · ${triangles.toLocaleString('en-US')} triangles · ${vertices.toLocaleString('en-US')} vertices · ${materials} material${materials===1?'':'s'}`
+   frame.querySelector('.cast-status').textContent='Loading 3D…'
+   const m=this.model=new Character(frame,{...model,house:true,prop:!isHome,name},this.display)
+   if(keep&&old)for(const k of ['yaw','pitch','zoom','dx','dy','wire'])m[k]=old[k]
+  }
+  const rail=frame.querySelector('.e-rail')
+  if(this.room){
+   if(rail.dataset.home!==this.room){
+    rail.dataset.home=this.room
+    rail.innerHTML=this.order.map(item=>tile(item)).join('')
+   }
+   for(const b of rail.children){
+    if(b.dataset.id===id||b.dataset.id===pairs[id]){
+     b.setAttribute('aria-current','true')
+     rail.scrollLeft=b.offsetLeft-(rail.clientWidth-b.clientWidth)/2
+     rail.scrollTop=b.offsetTop-(rail.clientHeight-b.clientHeight)/2
+    }else b.removeAttribute('aria-current')
+   }
+  }else{
+   rail.replaceChildren()
+   delete rail.dataset.home
+  }
+  if(focusKey)frame.querySelector(`[data-${focusKey}][aria-pressed=true]`)?.focus({preventScroll:true})
+ }
+ interiors(home){
+  this.room=home
+  this.order=linked[home[0]][+home.slice(1)-1].map(i=>home[0]+num(i))
+  this.view(this.order[0])
+ }
+
  click(e){
   if(e.target===this.dialog){
    const r=this.dialog.getBoundingClientRect()
@@ -388,7 +580,7 @@ export class Environment{
    range.dispatchEvent(new Event('input',{bubbles:true}))
    return
   }
-  if('film' in d){this.film(d.film);return}
+  if('film' in d){this.film(d.film,Number(d.chapter||0));return}
   if('zoom' in d){
    const still=b.querySelector('img')
    const {alt:label,src}=still
@@ -405,37 +597,46 @@ export class Environment{
    const tech=b.closest('.e-tech')
    const [name,src,text]=studies[tech.dataset.studyId].tabs[d.frameTab]
    pressed(b)
-   tech.querySelector('[data-frame]').innerHTML=still(media(src),name)
+   tech.querySelector('[data-frame]').innerHTML=src==='view5'?officeMap():still(media(src),name)
+   const desk=tech.querySelector('.e-desk')
+   if(desk)desk.hidden=src!=='view5'
    tech.querySelector('p').textContent=text
    return
   }
-  if('prop' in d){
-   this.prop=props[d.prop]
-   this.onsite=false
-   this.open('model',this.prop[1],inspect(0,false,this.prop))
-   this.showHouse()
+if('reload' in d){this.populate();return}
+  if('more' in d){this.more();return}
+  if('cat' in d){pressed(b);this.filter(+d.cat);return}
+  if('id' in d){this.view(d.id);return}
+  if('house' in d){this.view(('ruined' in d?'R':'V')+num(+d.house+1));return}
+  if('return' in d){
+   const home=this.room
+   this.room=null
+   this.order=houses.map((_,i)=>home[0]+num(i+1))
+   this.view(home)
    return
   }
-  if('house' in d){
-   this.prop=null
-   this.houseIndex=+d.house
-   this.now='ruined' in d
-   this.onsite=false
-   this.open('model',houses[this.houseIndex][0],inspect(this.houseIndex,this.now))
-   this.showHouse()
-   return
-  }
-  if('outfit' in d){
-   this.now=d.outfit.endsWith('-ruin')
-   if(this.onsite){pressed(b);this.showHouse()}
+  if('step' in d){
+   const n=this.order.length
+   const current=this.order.includes(this.selection)?this.selection:pairs[this.selection]
+   this.view(this.order[(this.order.indexOf(current)+n+(+d.step))%n])
    return
   }
   if(b.getAttribute('aria-pressed')==='true')return
+  if('period' in d){
+   const id=this.selection
+   const k=d.period==='1'?'R':'V'
+   if(building(id))this.order=houses.map((_,i)=>k+num(i+1))
+   const next=building(id)?k+id.slice(1):pairs[id]
+   this.show(next,this.mode===1&&!building(next)&&!library.data[next].photo?0:this.mode,0,true)
+   return
+  }
+  if('variant' in d){this.show(this.selection,0,+d.variant,true);return}
   if('mode' in d){
-   pressed(b)
-   this.onsite=d.mode==='1'
-   this.showHouse()
-  }else if('study' in d){
+   if(d.mode==='2')this.interiors(this.selection)
+   else this.show(this.selection,+d.mode,this.variant)
+   return
+  }
+  if('study' in d){
    pressed(b)
    const [id,title,caption]=views[d.study]
    const tech=b.closest('.e-tech')

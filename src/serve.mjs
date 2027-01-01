@@ -2,7 +2,7 @@ import {createServer} from "node:http"
 import {createReadStream} from "node:fs"
 import {stat} from "node:fs/promises"
 import path from "node:path"
-const types={'.html':'text/html','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp','.glb':'model/gltf-binary','.woff2':'font/woff2','.mp4':'video/mp4','.js':'text/javascript','.css':'text/css','.txt':'text/plain'}
+const types={'.json':'application/json','.html':'text/html','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp','.glb':'model/gltf-binary','.woff2':'font/woff2','.mp4':'video/mp4','.js':'text/javascript','.css':'text/css','.txt':'text/plain'}
 const port=Number(process.env.PORT || 4173)
 createServer(async(req,res)=>{
   let file

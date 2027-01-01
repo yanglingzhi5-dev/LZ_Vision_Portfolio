@@ -147,9 +147,11 @@ export class Character {
    :this.entry.id==='child'
    ?Math.max(d.y+.6*d.z,Math.hypot(d.x,d.z)*h/(w*.9))
    :Math.max(d.y/.882,d.x*h/(w*.88))
-  if(this.entry.prop){
+  // Cast entries can carry a prop caption. Only the environment viewer
+  // supplies the boolean flag and the angles for fitting a standalone prop.
+  if(this.entry.house&&this.entry.prop===true){
    const {yaw,pitch}=this.entry,c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw))
-   const height=d.y*Math.cos(pitch)+(d.z*c+d.x*s)*Math.sin(pitch)
+   const height=d.y*Math.cos(pitch)+(d.z*c+d.x*s)*Math.abs(Math.sin(pitch))
    this.span=Math.max(height/.88,(d.x*c+d.z*s)*h/(w*.88))
   }
   this.aspect=w/h
