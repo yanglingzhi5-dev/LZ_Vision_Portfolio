@@ -860,3 +860,30 @@ body.e-locked{overflow:hidden}
  #env *{transition:none!important}
  #env .e-card .e-wash>span,#env .e-card img,#env .e-houses button img,#env .e-hero img{transform:none}
 }
+
+/* Environment studies */
+.e-prop{text-align:left;min-width:0}
+#env .e-prop img{aspect-ratio:2.1;object-fit:contain;background:#e1eadd}
+.e-prop span{display:flex;align-items:center;gap:.62em;margin-top:14px;font-weight:600}
+.e-prop svg{width:1.25em;height:1.25em}
+.e-prop svg:last-child{margin-left:auto;width:1.65em;transition:transform .2s}
+.e-prop:hover svg:last-child{transform:translateX(-4px)}
+.e-compare-bar [data-reveal]{min-height:44px;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.e-office img{object-position:50% 29%}
+#env [data-frame] img{object-fit:contain;background:#192320}
+#env .e-traces:has([data-zoom]) img{aspect-ratio:16/9}
+#env .e-prop+.e-prop{margin:0}
+@media(max-width:700px){
+ .e-next{flex-wrap:wrap;gap:24px}
+ .e-next a:last-child{margin-left:auto}
+ #env section:has(.e-prop) .e-duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #env .e-prop img{aspect-ratio:1.45}
+ .e-prop span{font-size:14px;gap:5px;margin-top:9px}
+ .e-prop svg{flex:none}
+ .e-prop svg:last-child{display:none}
+}
+
+.e-steps{row-gap:16px}
+.e-steps .e-switch{grid-column:1/-1}
+@media(min-width:701px){.e-steps .e-switch{gap:32px}}
+@media(max-width:700px){.e-steps .e-switch{justify-content:space-between}}
